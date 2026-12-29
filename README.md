@@ -14,7 +14,7 @@ LifeLink is a coordination tool, not a medical service. Donor availability is se
 - Donation records with donor/requester confirmation.
 - Administrative dashboards, user/donor/request moderation, reports, analytics, audit logs, and CSV exports.
 - CSRF protection, login/request rate limits, security headers, password hashing, and production secret-key validation.
-- SQLite migrations, health endpoint, Docker configuration, and SQLite backup/restore scripts.
+- SQLite migrations, health endpoint, and SQLite backup/restore scripts.
 
 ## Technology and architecture
 
@@ -22,7 +22,7 @@ LifeLink is a coordination tool, not a medical service. Donor availability is se
 - SQLAlchemy models live in `app/models/`; feature-specific Flask blueprints live in `app/blueprints/`.
 - Reusable business operations are in `app/services/`; shared security, validation, and constants are in `app/utils/`.
 - Jinja templates and locally hosted styles, scripts, and vendor assets are in `app/templates/` and `app/static/`.
-- Flask-Migrate/Alembic revisions are in `migrations/`. SQLite is the local default. PostgreSQL needs a compatible SQLAlchemy URL and the optional `psycopg` driver.
+- Flask-Migrate/Alembic revisions are in `migrations/`. SQLite is the local default. PostgreSQL URLs are supported through the `psycopg` driver.
 - `run.py` loads local dotenv settings and creates the development app; `wsgi.py` is the WSGI entry point.
 
 ## Project structure
@@ -40,8 +40,6 @@ LifeLink is a coordination tool, not a medical service. Donor availability is se
 ├── scripts/              # SQLite backup and restore (PowerShell)
 ├── tests/                # Flask feature, security, and CLI tests
 ├── .env.example
-├── Dockerfile
-├── docker-compose.yml
 ├── requirements.txt
 └── requirements-dev.txt
 ```
@@ -115,19 +113,25 @@ ruff check .
 
 The test suite uses an isolated in-memory SQLite database. Tests cover authentication and roles, donor management/search, requests and responses, notifications, donation workflows, administration, security, pages, and CLI behavior.
 
-## Deployment
+## Deployment on Vercel
 
-The Docker image runs Gunicorn as a non-root user. Prepare a production `.env` with a strong `SECRET_KEY`, production database URL, and appropriate support/contact settings. Apply migrations before starting the web service:
+The root `wsgi.py` exports the Flask application for Vercel's Python runtime. Connect this GitHub repository to a Vercel project; pushes to the production branch trigger deployments automatically. No Docker configuration is required.
+
+In the Vercel project settings, add production environment variables:
+
+- `FLASK_ENV=production`
+- `SECRET_KEY`: a strong random secret (at least 24 characters)
+- `DATABASE_URL`: a connection URL for a hosted PostgreSQL database
+- `SESSION_COOKIE_SECURE=true`
+- `PREFERRED_URL_SCHEME=https`
+
+Do not use the local SQLite database for production on Vercel: serverless filesystems are not persistent. Keep the database URL and secret private. The `psycopg` driver is included in `requirements.txt`, and both `postgres://` and `postgresql://` URLs are normalized for it.
+
+Run database migrations against the same PostgreSQL database before using the deployed app. For local migration commands, put the production `SECRET_KEY` and `DATABASE_URL` in a private local `.env` file (never commit it), then run:
 
 ```powershell
-docker compose build
-docker compose run --rm web flask --app wsgi db upgrade
-docker compose up -d
+flask --app wsgi db upgrade
 ```
-
-Terminate TLS at a trusted reverse proxy or load balancer and set `SESSION_COOKIE_SECURE=true` and `PREFERRED_URL_SCHEME=https` when HTTPS is in use. Do not expose the service directly to the public internet without deployment-specific network, TLS, logging, backup, and operational controls. On Windows, Waitress is available as a WSGI server; the included container uses Gunicorn on Linux.
-
-The Compose file includes an optional PostgreSQL service profile, but the web image does not install the optional PostgreSQL driver by default. Configure/install `psycopg` and set `DATABASE_URL` appropriately before using PostgreSQL. Review the Compose defaults and production security settings for the target environment.
 
 ## Security, privacy, and medical considerations
 
@@ -142,11 +146,10 @@ The Compose file includes an optional PostgreSQL service profile, but the web im
 
 ## Troubleshooting
 
-- **Missing tables:** run `flask --app run.py db upgrade` with the same environment/database URL used by the app.
+- **Missing tables:** run `flask --app wsgi db upgrade` with the same environment/database URL used by the app.
 - **Production refuses to start:** set a strong `SECRET_KEY` (at least 24 characters; a 64-character random hex value is recommended).
 - **Form submission returns 400:** refresh the form to obtain a current CSRF token, then submit again.
 - **SQLite locked or permission errors:** ensure the app can write to `instance\`, avoid concurrent restore operations, and stop the app before restoring a backup.
-- **Docker cannot read `.env`:** create it from `.env.example` in the Compose working directory and provide actual values.
 - **Email/SMS messages are not sent:** external delivery is intentionally unconfigured; only in-app notifications are implemented.
 
 ## License
