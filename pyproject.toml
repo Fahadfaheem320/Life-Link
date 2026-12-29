@@ -1,0 +1,41 @@
+[project]
+name = "lifelink"
+version = "1.0.0"
+description = "LifeLink — Blood Donor Finder and Blood Request Management System"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:wtforms.*",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = false
+omit = [
+    "app/templates/*",
+    "app/static/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "migrations", "instance", "htmlcov"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/models/__init__.py" = ["F401"]
+"tests/*" = ["S101"]

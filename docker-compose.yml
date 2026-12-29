@@ -1,0 +1,47 @@
+services:
+  web:
+    build: .
+    container_name: lifelink-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      FLASK_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/instance/lifelink.db}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      LOG_TO_STDOUT: "true"
+    volumes:
+      - lifelink_instance:/app/instance
+      - lifelink_logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Optional PostgreSQL database for production-grade deployments:
+  # Run with: docker compose --profile postgres up -d
+  # Note: install psycopg[binary] in Dockerfile when using PostgreSQL.
+  db:
+    image: postgres:16-alpine
+    container_name: lifelink-db
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lifelink}
+      POSTGRES_USER: ${POSTGRES_USER:-lifelink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_env}
+    volumes:
+      - lifelink_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lifelink} -d ${POSTGRES_DB:-lifelink}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lifelink_instance:
+  lifelink_logs:
+  lifelink_pgdata:
