@@ -1,0 +1,36 @@
+<nav class="ll-sidebar-nav" aria-label="Administrator sidebar">
+  <div class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size:0.7rem;letter-spacing:.06em;">Administration</div>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint in ['admin.users_list', 'admin.user_detail'] %}active{% endif %}" href="{{ url_for('admin.users_list') }}">
+    <i class="bi bi-people"></i><span>Users</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.donors_list' %}active{% endif %}" href="{{ url_for('admin.donors_list') }}">
+    <i class="bi bi-droplet-fill"></i><span>Donors</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.requests_list' %}active{% endif %}" href="{{ url_for('admin.requests_list') }}">
+    <i class="bi bi-file-medical"></i><span>Blood Requests</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.donations_list' %}active{% endif %}" href="{{ url_for('admin.donations_list') }}">
+    <i class="bi bi-heart-pulse"></i><span>Donation Records</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.reports_list' %}active{% endif %}" href="{{ url_for('admin.reports_list') }}">
+    <i class="bi bi-flag"></i><span>Reports</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}" href="{{ url_for('admin.analytics') }}">
+    <i class="bi bi-graph-up"></i><span>Analytics</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}" href="{{ url_for('admin.audit_logs') }}">
+    <i class="bi bi-shield-check"></i><span>Audit Logs</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.blueprint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications.index') }}">
+    <i class="bi bi-bell"></i><span>Notifications</span>
+    {% if unread_notifications_count > 0 %}
+      <span class="badge bg-danger ms-auto rounded-pill">{{ unread_notifications_count }}</span>
+    {% endif %}
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}">
+    <i class="bi bi-gear"></i><span>Settings</span>
+  </a>
+</nav>

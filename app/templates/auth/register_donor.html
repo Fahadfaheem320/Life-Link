@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import render_flashes, field_errors %}
+
+{% block title %}Donor Registration — {{ app_name }}{% endblock %}
+
+{% block full_bleed_content %}
+  <div class="ll-auth-wrapper">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+          {{ render_flashes() }}
+          <div class="ll-auth-card">
+            <div class="text-center mb-4">
+              <img src="{{ url_for('static', filename='icons/lifelink-logo.svg') }}" alt="LifeLink" width="44" height="44" class="mb-2">
+              <h1 class="h4 fw-bold mb-1">Register as a Blood Donor</h1>
+              <p class="text-secondary small mb-0">Your phone number and email remain private unless you explicitly authorize sharing.</p>
+            </div>
+
+            <form method="post" novalidate>
+              {{ form.hidden_tag() }}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  {{ form.full_name.label(class="form-label") }}
+                  {{ form.full_name(class="form-control", placeholder="Full name") }}
+                  {{ field_errors(form.full_name) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.phone.label(class="form-label") }}
+                  {{ form.phone(class="form-control", placeholder="+92 300 1234567") }}
+                  {{ field_errors(form.phone) }}
+                </div>
+                <div class="col-12">
+                  {{ form.email.label(class="form-label") }}
+                  {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+                  {{ field_errors(form.email) }}
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  {{ form.blood_group.label(class="form-label") }}
+                  {{ form.blood_group(class="form-select") }}
+                  {{ field_errors(form.blood_group) }}
+                </div>
+                <div class="col-sm-6 col-md-4">
+                  {{ form.province.label(class="form-label") }}
+                  {{ form.province(class="form-select", **{"data-city-target": "donorRegCities"}) }}
+                  {{ field_errors(form.province) }}
+                </div>
+                <div class="col-md-4">
+                  {{ form.city.label(class="form-label") }}
+                  {{ form.city(class="form-control", list="donorRegCities", placeholder="e.g. Peshawar") }}
+                  <datalist id="donorRegCities">
+                    {% for cities in province_cities.values() %}
+                      {% for c in cities %}<option value="{{ c }}"></option>{% endfor %}
+                    {% endfor %}
+                  </datalist>
+                  {{ field_errors(form.city) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.general_area.label(class="form-label") }}
+                  {{ form.general_area(class="form-control", placeholder="Optional sector or area") }}
+                  {{ field_errors(form.general_area) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.availability_status.label(class="form-label") }}
+                  {{ form.availability_status(class="form-select") }}
+                  {{ field_errors(form.availability_status) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.password.label(class="form-label") }}
+                  <div class="input-group">
+                    {{ form.password(class="form-control", id="donorRegPw", autocomplete="new-password") }}
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="donorRegPw" aria-label="Show password">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  <div class="form-text small">8+ chars, uppercase, lowercase, digit &amp; symbol.</div>
+                  {{ field_errors(form.password) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.confirm_password.label(class="form-label") }}
+                  <div class="input-group">
+                    {{ form.confirm_password(class="form-control", id="donorRegPwConfirm", autocomplete="new-password") }}
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="donorRegPwConfirm" aria-label="Show password">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  {{ field_errors(form.confirm_password) }}
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ form.contact_sharing_consent(class="form-check-input") }}
+                    {{ form.contact_sharing_consent.label(class="form-check-label small") }}
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ form.accept_terms(class="form-check-input") }}
+                    <label class="form-check-label small" for="{{ form.accept_terms.id }}">
+                      I agree to the <a href="{{ url_for('main.terms') }}">Terms &amp; Conditions</a> and <a href="{{ url_for('main.privacy_policy') }}">Privacy Policy</a>, and understand LifeLink does not verify medical eligibility.
+                    </label>
+                    {{ field_errors(form.accept_terms) }}
+                  </div>
+                </div>
+              </div>
+              <div class="d-grid mt-4">
+                {{ form.submit(class="btn btn-ll-primary btn-touch") }}
+              </div>
+            </form>
+            <p class="text-center small text-secondary mt-3 mb-0">
+              Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign in</a> • Looking to request blood? <a href="{{ url_for('auth.register_requester') }}" class="fw-semibold">Register as Requester</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Recovery Link Issued — {{ app_name }}{% endblock %}
+{% block page_title %}Recovery Link Generated{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="ll-card p-4">
+        <div class="alert alert-warning small">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          <strong>Shown once only:</strong> Only the SHA-256 hash is stored in the database. Share this link directly with <strong>{{ target.full_name }}</strong> through a verified out-of-band channel. It expires in {{ hours }} hours and works once.
+        </div>
+        <label class="form-label small fw-bold">Single-Use Recovery URL</label>
+        <input type="text" class="form-control font-monospace small mb-3" value="{{ reset_url }}" readonly>
+        <a href="{{ url_for('admin.user_detail', user_id=target.id) }}" class="btn btn-ll-primary btn-sm">Back to User Details</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

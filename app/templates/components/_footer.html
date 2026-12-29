@@ -1,0 +1,57 @@
+<footer class="ll-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="ll-brand text-white mb-3" href="{{ url_for('main.index') }}">
+          <img src="{{ url_for('static', filename='icons/lifelink-logo.svg') }}" alt="" width="34" height="34">
+          <div>Life<span>Link</span></div>
+        </a>
+        <p class="small text-secondary mb-3">
+          Connecting consenting voluntary blood donors with patients, families, and hospitals through privacy-focused coordination.
+        </p>
+        {% if support_email or support_phone %}
+          <div class="small">
+            {% if support_email %}<div><i class="bi bi-envelope me-2"></i>{{ support_email }}</div>{% endif %}
+            {% if support_phone %}<div><i class="bi bi-telephone me-2"></i>{{ support_phone }}</div>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Quick Links</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('main.index') }}">Home</a></li>
+          <li><a href="{{ url_for('search.donors') }}">Find Blood Donors</a></li>
+          <li><a href="{{ url_for('requests.index') }}">Blood Requests</a></li>
+          <li><a href="{{ url_for('main.how_it_works') }}">How It Works</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Get Started</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('auth.register_donor') }}">Become a Blood Donor</a></li>
+          <li><a href="{{ url_for('auth.register_requester') }}">Submit a Blood Request</a></li>
+          <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+          <li><a href="{{ url_for('main.contact') }}">Contact & Support</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Legal & Safety</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('main.privacy_policy') }}">Privacy Policy</a></li>
+          <li><a href="{{ url_for('main.terms') }}">Terms and Conditions</a></li>
+          <li><a href="{{ url_for('auth.account_recovery') }}">Account Recovery</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ll-footer-disclaimer">
+      <div class="row g-2 align-items-center">
+        <div class="col-lg-9">
+          <strong>Medical &amp; Emergency Disclaimer:</strong> {{ medical_disclaimer }} {{ emergency_disclaimer }}
+        </div>
+        <div class="col-lg-3 text-lg-end">
+          &copy; {{ 2026 }} LifeLink.
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,83 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import field_errors %}
+
+{% block title %}Edit Profile — {{ app_name }}{% endblock %}
+{% block page_title %}Edit Donor Profile{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="ll-card p-4">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.full_name.label(class="form-label") }}
+              {{ form.full_name(class="form-control") }}
+              {{ field_errors(form.full_name) }}
+            </div>
+            <div class="col-md-6">
+              {{ form.phone.label(class="form-label") }}
+              {{ form.phone(class="form-control") }}
+              {{ field_errors(form.phone) }}
+            </div>
+            <div class="col-sm-6 col-md-4">
+              {{ form.blood_group.label(class="form-label") }}
+              {{ form.blood_group(class="form-select") }}
+              {{ field_errors(form.blood_group) }}
+            </div>
+            <div class="col-sm-6 col-md-4">
+              {{ form.province.label(class="form-label") }}
+              {{ form.province(class="form-select", **{"data-city-target": "editCityList"}) }}
+              {{ field_errors(form.province) }}
+            </div>
+            <div class="col-md-4">
+              {{ form.city.label(class="form-label") }}
+              {{ form.city(class="form-control", list="editCityList") }}
+              <datalist id="editCityList">
+                {% for cities in province_cities.values() %}
+                  {% for c in cities %}<option value="{{ c }}"></option>{% endfor %}
+                {% endfor %}
+              </datalist>
+              {{ field_errors(form.city) }}
+            </div>
+            <div class="col-md-6">
+              {{ form.general_area.label(class="form-label") }}
+              {{ form.general_area(class="form-control", placeholder="Sector/neighborhood (do not enter exact home address)") }}
+              {{ field_errors(form.general_area) }}
+            </div>
+            <div class="col-md-6">
+              {{ form.availability_status.label(class="form-label") }}
+              {{ form.availability_status(class="form-select") }}
+              {{ field_errors(form.availability_status) }}
+            </div>
+            <div class="col-12">
+              {{ form.bio.label(class="form-label") }}
+              {{ form.bio(class="form-control", rows="3", placeholder="Optional note (avoid phone numbers, emails, or IDs)") }}
+              {{ field_errors(form.bio) }}
+            </div>
+            <div class="col-md-6">
+              {{ form.profile_visibility.label(class="form-label") }}
+              {{ form.profile_visibility(class="form-select") }}
+              {{ field_errors(form.profile_visibility) }}
+            </div>
+            <div class="col-md-6 d-flex flex-column justify-content-end gap-2 pb-1">
+              <div class="form-check">
+                {{ form.contact_sharing_consent(class="form-check-input") }}
+                {{ form.contact_sharing_consent.label(class="form-check-label small") }}
+              </div>
+              <div class="form-check">
+                {{ form.show_donation_count(class="form-check-input") }}
+                {{ form.show_donation_count.label(class="form-check-label small") }}
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            {{ form.submit(class="btn btn-ll-primary btn-touch") }}
+            <a href="{{ url_for('donor.profile') }}" class="btn btn-outline-secondary btn-touch">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

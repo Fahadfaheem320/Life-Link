@@ -1,0 +1,61 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}Blood Request Management — {{ app_name }}{% endblock %}
+{% block page_title %}Blood Request Management{% endblock %}
+
+{% block content %}
+  <div class="ll-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5"><label class="form-label small">Search</label><input type="search" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Ref, hospital, or city"></div>
+      <div class="col-sm-4 col-md-3"><label class="form-label small">Status</label><select name="status" class="form-select form-select-sm"><option value="">All</option>{% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s|replace('_', ' ')|title }}</option>{% endfor %}</select></div>
+      <div class="col-sm-4 col-md-2"><label class="form-label small">Urgency</label><select name="urgency" class="form-select form-select-sm"><option value="">All</option>{% for u in urgencies %}<option value="{{ u }}" {% if filters.urgency == u %}selected{% endif %}>{{ u|title }}</option>{% endfor %}</select></div>
+      <div class="col-sm-4 col-md-2 d-grid"><button type="submit" class="btn btn-ll-primary btn-sm">Filter</button></div>
+    </form>
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table ll-table">
+        <thead><tr><th>Ref</th><th>Group</th><th>Hospital &amp; City</th><th>Urgency</th><th>Status</th><th>Visibility</th><th>Moderation</th></tr></thead>
+        <tbody>
+          {% for r in requests_list %}
+            <tr>
+              <td class="small fw-semibold">{{ r.reference_code }}<div class="text-muted fw-normal">by {{ r.requester.full_name }}</div></td>
+              <td>{{ blood_badge(r.blood_group) }}</td>
+              <td class="small">{{ r.hospital_name }}<div class="text-muted">{{ r.city }}</div></td>
+              <td>{{ status_badge(r.urgency_level, r.urgency_label) }}</td>
+              <td>{{ status_badge(r.status, r.status_label) }}</td>
+              <td class="small">{% if r.moderated_hidden %}<span class="badge bg-dark">Hidden</span>{% elif r.is_public %}Public{% else %}Direct{% endif %}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  {% if r.moderated_hidden %}
+                    <form method="post" action="{{ url_for('admin.moderate_request', request_id=r.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="unhide">
+                      <button type="submit" class="btn btn-outline-success btn-sm">Unhide</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{{ url_for('admin.moderate_request', request_id=r.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="hide">
+                      <button type="submit" class="btn btn-outline-secondary btn-sm">Hide</button>
+                    </form>
+                  {% endif %}
+                  {% if r.status in ['pending', 'in_progress'] %}
+                    <form method="post" action="{{ url_for('admin.moderate_request', request_id=r.id) }}" class="d-flex gap-1" data-confirm="Administratively cancel this blood request?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="cancel">
+                      <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason" required style="width:120px;">
+                      <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No requests match your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {{ render_pagination(pagination, 'admin.requests_list', filters) }}
+{% endblock %}

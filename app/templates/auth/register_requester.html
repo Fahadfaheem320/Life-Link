@@ -1,0 +1,80 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import render_flashes, field_errors %}
+
+{% block title %}Requester Registration — {{ app_name }}{% endblock %}
+
+{% block full_bleed_content %}
+  <div class="ll-auth-wrapper">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-6">
+          {{ render_flashes() }}
+          <div class="ll-auth-card">
+            <div class="text-center mb-4">
+              <img src="{{ url_for('static', filename='icons/lifelink-logo.svg') }}" alt="LifeLink" width="44" height="44" class="mb-2">
+              <h1 class="h4 fw-bold mb-1">Register as a Blood Requester</h1>
+              <p class="text-secondary small mb-0">Search donors, submit blood requests, and track donor responses.</p>
+            </div>
+
+            <form method="post" novalidate>
+              {{ form.hidden_tag() }}
+              <div class="row g-3">
+                <div class="col-12">
+                  {{ form.full_name.label(class="form-label") }}
+                  {{ form.full_name(class="form-control", placeholder="Full name") }}
+                  {{ field_errors(form.full_name) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.email.label(class="form-label") }}
+                  {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+                  {{ field_errors(form.email) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.phone.label(class="form-label") }}
+                  {{ form.phone(class="form-control", placeholder="+92 300 1234567") }}
+                  {{ field_errors(form.phone) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.password.label(class="form-label") }}
+                  <div class="input-group">
+                    {{ form.password(class="form-control", id="reqRegPw", autocomplete="new-password") }}
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="reqRegPw" aria-label="Show password">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  <div class="form-text small">8+ chars, uppercase, lowercase, digit &amp; symbol.</div>
+                  {{ field_errors(form.password) }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.confirm_password.label(class="form-label") }}
+                  <div class="input-group">
+                    {{ form.confirm_password(class="form-control", id="reqRegPwConfirm", autocomplete="new-password") }}
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="reqRegPwConfirm" aria-label="Show password">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  {{ field_errors(form.confirm_password) }}
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ form.accept_terms(class="form-check-input") }}
+                    <label class="form-check-label small" for="{{ form.accept_terms.id }}">
+                      I agree to the <a href="{{ url_for('main.terms') }}">Terms &amp; Conditions</a> and <a href="{{ url_for('main.privacy_policy') }}">Privacy Policy</a>.
+                    </label>
+                    {{ field_errors(form.accept_terms) }}
+                  </div>
+                </div>
+              </div>
+              <div class="d-grid mt-4">
+                {{ form.submit(class="btn btn-ll-primary btn-touch") }}
+              </div>
+            </form>
+            <p class="text-center small text-secondary mt-3 mb-0">
+              Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign in</a> • Want to donate? <a href="{{ url_for('auth.register_donor') }}" class="fw-semibold">Register as Donor</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

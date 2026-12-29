@@ -1,0 +1,31 @@
+<nav class="ll-sidebar-nav" aria-label="Donor sidebar">
+  <div class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size:0.7rem;letter-spacing:.06em;">Donor Portal</div>
+  <a class="ll-sidebar-link {% if request.endpoint == 'donor.dashboard' %}active{% endif %}" href="{{ url_for('donor.dashboard') }}">
+    <i class="bi bi-grid-1x2"></i><span>Overview</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint in ['donor.profile', 'donor.edit_profile'] %}active{% endif %}" href="{{ url_for('donor.profile') }}">
+    <i class="bi bi-person-badge"></i><span>My Profile</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint in ['donor.incoming_requests', 'donor.request_detail'] %}active{% endif %}" href="{{ url_for('donor.incoming_requests') }}">
+    <i class="bi bi-droplet-half"></i><span>Blood Requests</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'donor.donations' %}active{% endif %}" href="{{ url_for('donor.donations') }}">
+    <i class="bi bi-clock-history"></i><span>Donation History</span>
+  </a>
+  <a class="ll-sidebar-link {% if request.blueprint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications.index') }}">
+    <i class="bi bi-bell"></i><span>Notifications</span>
+    {% if unread_notifications_count > 0 %}
+      <span class="badge bg-danger ms-auto rounded-pill">{{ unread_notifications_count }}</span>
+    {% endif %}
+  </a>
+  <a class="ll-sidebar-link {% if request.endpoint == 'donor.settings' %}active{% endif %}" href="{{ url_for('donor.settings') }}">
+    <i class="bi bi-gear"></i><span>Settings</span>
+  </a>
+  <hr class="my-3 text-muted">
+  <a class="ll-sidebar-link" href="{{ url_for('search.donors') }}">
+    <i class="bi bi-search"></i><span>Find Donors</span>
+  </a>
+  <a class="ll-sidebar-link" href="{{ url_for('requests.index') }}">
+    <i class="bi bi-globe"></i><span>Public Requests</span>
+  </a>
+</nav>

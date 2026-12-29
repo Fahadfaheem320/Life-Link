@@ -1,0 +1,56 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination %}
+
+{% block title %}Notifications — {{ app_name }}{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group" role="group" aria-label="Filter notifications">
+      <a href="{{ url_for('notifications.index') }}" class="btn btn-sm {% if not unread_only %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      <a href="{{ url_for('notifications.index', unread='1') }}" class="btn btn-sm {% if unread_only %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">Unread ({{ unread_notifications_count }})</a>
+    </div>
+    {% if unread_notifications_count > 0 %}
+      <form method="post" action="{{ url_for('notifications.read_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2-all me-1"></i>Mark All as Read</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    {% if notifications %}
+      <div class="list-group list-group-flush">
+        {% for n in notifications %}
+          <div class="list-group-item p-3 p-md-4 {% if not n.is_read %}bg-light border-start border-4 border-danger{% endif %}">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  {% if not n.is_read %}<span class="badge bg-danger rounded-pill">New</span>{% endif %}
+                  <h2 class="h6 fw-bold mb-0">{{ n.title }}</h2>
+                </div>
+                <p class="small text-secondary mb-1">{{ n.message }}</p>
+                <div class="text-muted" style="font-size:0.76rem;">{{ n.created_at|fmt_datetime }} ({{ n.created_at|timeago }})</div>
+              </div>
+              <div class="d-flex gap-2 flex-shrink-0">
+                <a href="{{ url_for('notifications.open_notification', notification_id=n.id) }}" class="btn btn-ll-soft btn-sm">Open</a>
+                {% if not n.is_read %}
+                  <form method="post" action="{{ url_for('notifications.mark_read', notification_id=n.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Mark Read</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+        <p class="mb-0">{% if unread_only %}You have no unread notifications.{% else %}No notifications yet.{% endif %}</p>
+      </div>
+    {% endif %}
+  </div>
+  {{ render_pagination(pagination, 'notifications.index', {'unread': '1'} if unread_only else {}) }}
+{% endblock %}

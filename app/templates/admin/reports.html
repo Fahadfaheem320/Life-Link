@@ -1,0 +1,54 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, status_badge %}
+
+{% block title %}Reports Management — {{ app_name }}{% endblock %}
+{% block page_title %}Moderation Reports{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-1 mb-3">
+    <a href="{{ url_for('admin.reports_list') }}" class="btn btn-sm {% if not status_filter %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+    {% for s in statuses %}
+      <a href="{{ url_for('admin.reports_list', status=s) }}" class="btn btn-sm {% if status_filter == s %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">{{ s|title }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="d-grid gap-3">
+    {% for rep in reports %}
+      <div class="ll-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="fw-bold">#{{ rep.id }} — {{ rep.category_label }}</span>
+            <div class="small text-muted">
+              Reported {{ rep.created_at|fmt_datetime }}
+              {% if rep.target_request %} • Request: <strong>{{ rep.target_request.reference_code }}</strong>{% endif %}
+              {% if rep.target_user %} • User: <a href="{{ url_for('admin.user_detail', user_id=rep.target_user_id) }}">#{{ rep.target_user_id }} {{ rep.target_user.full_name }}</a>{% endif %}
+            </div>
+          </div>
+          {{ status_badge(rep.status, rep.status_label) }}
+        </div>
+        <p class="small text-secondary mb-3">{{ rep.description }}</p>
+        <form method="post" action="{{ url_for('admin.resolve_report', report_id=rep.id) }}" class="row g-2 align-items-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-3">
+            <select name="status" class="form-select form-select-sm">
+              {% for s in statuses %}<option value="{{ s }}" {% if rep.status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-7">
+            <input type="text" name="resolution_notes" class="form-control form-control-sm" value="{{ rep.resolution_notes or '' }}" placeholder="Resolution notes (logged in audit history)">
+          </div>
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-ll-primary btn-sm">Update</button>
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <div class="ll-empty-state">
+        <i class="bi bi-shield-check text-success"></i>
+        <h2 class="h6 fw-bold mt-2 mb-1">No Reports Found</h2>
+        <p class="small text-muted mb-0">There are no moderation reports matching this filter.</p>
+      </div>
+    {% endfor %}
+  </div>
+  {{ render_pagination(pagination, 'admin.reports_list', {'status': status_filter} if status_filter else {}) }}
+{% endblock %}

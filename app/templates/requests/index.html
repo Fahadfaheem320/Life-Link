@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}Public Blood Requests — {{ app_name }}{% endblock %}
+
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Blood Requests</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Active Public Blood Requests</h1>
+      <p class="text-secondary mb-0">Privacy-safe active requests sorted with emergencies first. Expired requests are automatically hidden.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_requester %}
+      <a href="{{ url_for('requester.new_request') }}" class="btn btn-ll-primary btn-touch">
+        <i class="bi bi-plus-circle"></i>Create Blood Request
+      </a>
+    {% elif not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.register_requester') }}" class="btn btn-ll-primary btn-touch">
+        <i class="bi bi-plus-circle"></i>Submit a Request
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="ll-emergency-notice mb-4 small">
+    <i class="bi bi-telephone-fill me-1"></i>
+    <strong>Emergency Notice:</strong> {{ emergency_disclaimer }}
+  </div>
+
+  <div class="ll-card p-4 mb-4">
+    <form method="get" action="{{ url_for('requests.index') }}" class="row g-3 align-items-end">
+      <div class="col-sm-6 col-lg-2">
+        <label for="r-bg" class="form-label">Blood Group</label>
+        <select id="r-bg" name="blood_group" class="form-select">
+          <option value="">All Groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="r-prov" class="form-label">Province</label>
+        <select id="r-prov" name="province" class="form-select" data-city-target="reqCityList">
+          <option value="">All Provinces</option>
+          {% for prov in provinces %}
+            <option value="{{ prov }}" {% if filters.province == prov %}selected{% endif %}>{{ prov }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="r-city" class="form-label">City</label>
+        <input id="r-city" name="city" type="text" list="reqCityList" class="form-control" value="{{ filters.city }}" placeholder="Any city">
+        <datalist id="reqCityList">
+          {% for c in cities %}<option value="{{ c }}"></option>{% endfor %}
+        </datalist>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label for="r-urg" class="form-label">Urgency</label>
+        <select id="r-urg" name="urgency" class="form-select">
+          <option value="">All Urgencies</option>
+          {% for u in urgency_levels %}
+            <option value="{{ u }}" {% if filters.urgency == u %}selected{% endif %}>{{ urgency_labels[u] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 d-grid">
+        <button type="submit" class="btn btn-ll-primary btn-touch"><i class="bi bi-funnel"></i>Filter</button>
+      </div>
+    </form>
+  </div>
+
+  {% if requests_list %}
+    <div class="row g-3 g-lg-4">
+      {% for req in requests_list %}
+        <div class="col-md-6 col-lg-4">
+          <div class="ll-card ll-card-hover p-4 h-100 d-flex flex-column {% if req.urgency_level == 'emergency' %}ll-emergency-card{% endif %}">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              {{ blood_badge(req.blood_group, large=True) }}
+              <div class="text-end">
+                {{ status_badge(req.urgency_level, req.urgency_label) }}
+                <div class="small text-muted mt-1">{{ req.reference_code }}</div>
+              </div>
+            </div>
+            <h2 class="h6 fw-bold mb-1">{{ req.hospital_name }}</h2>
+            <p class="small text-secondary mb-2">
+              <i class="bi bi-geo-alt me-1"></i>{{ req.city }}, {{ req.province }}
+            </p>
+            <div class="small text-muted mb-3">
+              <div><i class="bi bi-person me-1"></i>Ref: {{ req.patient_reference }} • {{ req.units_required }} unit(s)</div>
+              <div><i class="bi bi-calendar-event me-1"></i>Required by: {{ req.required_date|fmt_date }}</div>
+            </div>
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+              {{ status_badge(req.status, req.status_label) }}
+              <a href="{{ url_for('requests.detail', request_id=req.id) }}" class="btn btn-ll-soft btn-sm">View Details</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {{ render_pagination(pagination, 'requests.index', filters) }}
+  {% else %}
+    <div class="ll-empty-state">
+      <i class="bi bi-file-earmark-medical"></i>
+      <h2 class="h5 fw-bold mt-2 mb-1">No Active Blood Requests Found</h2>
+      <p class="text-muted small mb-0">Try clearing your filters or check back shortly.</p>
+    </div>
+  {% endif %}
+{% endblock %}

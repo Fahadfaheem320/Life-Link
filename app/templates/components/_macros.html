@@ -1,0 +1,72 @@
+{% macro render_flashes() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="ll-flashes mb-3" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          {% set bs_cat = category if category in ['success', 'danger', 'warning', 'info'] else 'info' %}
+          {% set icon = 'bi-check-circle-fill' if bs_cat == 'success' else ('bi-exclamation-triangle-fill' if bs_cat in ['danger', 'warning'] else 'bi-info-circle-fill') %}
+          <div class="alert alert-{{ bs_cat }} alert-dismissible fade show d-flex align-items-start gap-2 rounded-3 shadow-sm border-0" role="alert">
+            <i class="bi {{ icon }} mt-1 flex-shrink-0"></i>
+            <div class="flex-grow-1">{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{% macro render_pagination(pagination, endpoint, extra_params={}) %}
+  {% if pagination and pagination.pages > 1 %}
+    <nav aria-label="Pagination" class="mt-4 d-flex justify-content-center">
+      <ul class="pagination flex-wrap mb-0">
+        {% set prev_params = extra_params.copy() %}
+        {% set _ = prev_params.update({'page': pagination.prev_num}) %}
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for(endpoint, **prev_params) if pagination.has_prev else '#' }}" aria-label="Previous page">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% for p in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+          {% if p %}
+            {% set p_params = extra_params.copy() %}
+            {% set _ = p_params.update({'page': p}) %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for(endpoint, **p_params) }}">{{ p }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        {% set next_params = extra_params.copy() %}
+        {% set _ = next_params.update({'page': pagination.next_num}) %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for(endpoint, **next_params) if pagination.has_next else '#' }}" aria-label="Next page">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}
+
+{% macro field_errors(field) %}
+  {% if field.errors %}
+    <div class="invalid-feedback d-block">
+      {% for err in field.errors %}
+        <div>{{ err }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro status_badge(value, label=None) %}
+  {% set text = label or (value|replace('_', ' ')|title) %}
+  <span class="ll-status-badge ll-badge-{{ value|lower }}">
+    <span class="ll-dot"></span>{{ text }}
+  </span>
+{% endmacro %}
+
+{% macro blood_badge(group, large=False) %}
+  <span class="ll-blood-badge {% if large %}ll-blood-badge-lg{% endif %}">{{ group }}</span>
+{% endmacro %}

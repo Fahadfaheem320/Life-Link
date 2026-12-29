@@ -1,0 +1,113 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}Request {{ blood_request.reference_code }} — {{ app_name }}{% endblock %}
+{% block page_title %}Blood Request {{ blood_request.reference_code }}{% endblock %}
+
+{% block content %}
+  <div class="ll-emergency-notice small mb-3">
+    <i class="bi bi-telephone-fill me-1"></i>{{ emergency_disclaimer }}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="ll-card p-4 {% if blood_request.urgency_level == 'emergency' %}ll-emergency-card{% endif %}">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+          <div class="d-flex align-items-center gap-3">
+            {{ blood_badge(blood_request.blood_group, large=True) }}
+            <div>
+              <h2 class="h5 fw-bold mb-1">{{ blood_request.hospital_name }}</h2>
+              <div class="small text-secondary">{{ blood_request.city }}, {{ blood_request.province }}</div>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            {{ status_badge(blood_request.urgency_level, blood_request.urgency_label) }}
+            {{ status_badge(blood_request.status, blood_request.status_label) }}
+          </div>
+        </div>
+
+        <div class="row g-3 small mb-3">
+          <div class="col-sm-4"><div class="p-3 bg-light rounded-3"><div class="text-muted">Patient Ref</div><div class="fw-bold">{{ blood_request.patient_reference }}</div></div></div>
+          <div class="col-sm-4"><div class="p-3 bg-light rounded-3"><div class="text-muted">Units Required</div><div class="fw-bold">{{ blood_request.units_required }}</div></div></div>
+          <div class="col-sm-4"><div class="p-3 bg-light rounded-3"><div class="text-muted">Required Date</div><div class="fw-bold">{{ blood_request.required_date|fmt_date }}</div></div></div>
+        </div>
+
+        {% if blood_request.additional_info %}
+          <h3 class="h6 fw-bold mb-1">Additional Details</h3>
+          <p class="small text-secondary mb-3">{{ blood_request.additional_info }}</p>
+        {% endif %}
+
+        {% if existing_response %}
+          <div class="alert alert-light border small mb-0">
+            <strong>Your current response:</strong> {{ status_badge(existing_response.status, existing_response.status_label) }}
+            {% if existing_response.contact_sharing_authorized %}
+              <span class="ms-2 text-success"><i class="bi bi-check-circle"></i> Contact sharing authorized</span>
+            {% endif %}
+            {% if existing_response.response_message %}
+              <div class="mt-2 text-secondary">“{{ existing_response.response_message }}”</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if existing_donation %}
+        <div class="ll-card p-4 mt-3">
+          <h3 class="h6 fw-bold mb-2">Donation Record</h3>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+            <div>
+              <div><strong>{{ existing_donation.hospital_name }}</strong> — {{ existing_donation.donation_date|fmt_date }}</div>
+              <div class="mt-1">{{ status_badge(existing_donation.status, existing_donation.status_label) }}</div>
+            </div>
+            {% if existing_donation.status == 'scheduled' and not existing_donation.donor_confirmed_at %}
+              <form method="post" action="{{ url_for('donor.confirm_donor_donation', donation_id=existing_donation.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-success btn-sm">Confirm Completed</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+      <div class="ll-card p-4 mb-3">
+        <h3 class="h6 fw-bold mb-3">Respond to This Request</h3>
+        {% if blood_request.is_active %}
+          <form method="post" action="{{ url_for('donor.respond', request_id=blood_request.id) }}">
+            {{ form.hidden_tag() }}
+            <input type="hidden" id="donorResponseAction" name="action" value="accept">
+            <div class="mb-3">
+              {{ form.response_message.label(class="form-label") }}
+              {{ form.response_message(class="form-control", rows="3", placeholder="Optional note about your availability window...") }}
+            </div>
+            <div class="form-check mb-3">
+              {{ form.contact_sharing_authorized(class="form-check-input") }}
+              {{ form.contact_sharing_authorized.label(class="form-check-label small") }}
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success btn-touch" data-response-action="accept">
+                <i class="bi bi-check-lg"></i>{% if existing_response and existing_response.status == 'accepted' %}Update Acceptance / Consent{% else %}Accept Request{% endif %}
+              </button>
+              {% if existing_response and existing_response.status == 'accepted' %}
+                <button type="submit" class="btn btn-outline-warning btn-touch" data-response-action="withdraw">
+                  Withdraw Acceptance
+                </button>
+              {% else %}
+                <button type="submit" class="btn btn-outline-secondary btn-touch" data-response-action="decline">
+                  Decline Request
+                </button>
+              {% endif %}
+            </div>
+          </form>
+        {% else %}
+          <p class="small text-muted mb-0">This blood request is <strong>{{ blood_request.status_label }}</strong> and no longer accepting responses.</p>
+        {% endif %}
+        <hr>
+        <a href="{{ url_for('requests.report_request', request_id=blood_request.id) }}" class="btn btn-outline-danger btn-sm w-100">
+          <i class="bi bi-flag me-1"></i>Report Suspicious Request
+        </a>
+      </div>
+      <div class="ll-disclaimer-box small">{{ medical_disclaimer }}</div>
+    </div>
+  </div>
+{% endblock %}

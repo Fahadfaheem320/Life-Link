@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 
-from sqlalchemy import func
+from sqlalchemy import case, func
 
 from app.extensions import db
 from app.models.blood_request import BloodRequest
@@ -51,10 +51,10 @@ def _dt_bounds(
     start_date: date | None, end_date: date | None
 ) -> tuple[datetime | None, datetime | None]:
     start_dt = (
-        datetime.combine(start_date, time.min, tzinfo=timezone.utc) if start_date else None
+        datetime.combine(start_date, time.min, tzinfo=UTC) if start_date else None
     )
     end_dt = (
-        datetime.combine(end_date, time.max, tzinfo=timezone.utc) if end_date else None
+        datetime.combine(end_date, time.max, tzinfo=UTC) if end_date else None
     )
     return start_dt, end_dt
 
@@ -194,7 +194,7 @@ def get_analytics_payload(
     month_keys = _month_series(months)
     month_labels = [date(y, m, 1).strftime("%b %Y") for (y, m) in month_keys]
     reg_buckets = {k: 0 for k in month_keys}
-    first_dt = datetime(month_keys[0][0], month_keys[0][1], 1, tzinfo=timezone.utc)
+    first_dt = datetime(month_keys[0][0], month_keys[0][1], 1, tzinfo=UTC)
     reg_q = db.session.query(DonorProfile.created_at).filter(DonorProfile.created_at >= first_dt)
     if start_dt and start_dt > first_dt:
         reg_q = reg_q.filter(DonorProfile.created_at >= start_dt)
@@ -314,7 +314,7 @@ def build_analytics_csv(
                 DonorProfile.city,
                 func.count(DonorProfile.id),
                 func.sum(
-                    func.case((DonorProfile.availability_status == AVAILABILITY_AVAILABLE, 1), else_=0)
+                    case((DonorProfile.availability_status == AVAILABILITY_AVAILABLE, 1), else_=0)
                 ),
             )
             .join(User, DonorProfile.user_id == User.id)

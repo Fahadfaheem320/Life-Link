@@ -139,7 +139,7 @@ def register_cli_commands(app: Flask) -> None:
         if violations:
             raise click.ClickException("LIFELINK_DEMO_PASSWORD weak: " + " ".join(violations))
 
-        if User.query.filter_by(email="donor.demo@example.test").first():
+        if User.query.filter_by(email="donor.demo@example.com").first():
             click.echo("Fictional demo dataset already exists; skipping duplicates.")
             return
 
@@ -147,16 +147,16 @@ def register_cli_commands(app: Flask) -> None:
         today = date.today()
 
         fictional_donors = [
-            ("Ayesha Khan", "donor.demo@example.test", "+923001110001", "O+", "Khyber Pakhtunkhwa", "Peshawar", "Hayatabad", AVAILABILITY_AVAILABLE, 25),
-            ("Bilal Ahmed", "bilal.demo@example.test", "+923001110002", "A+", "Punjab", "Lahore", "Gulberg", AVAILABILITY_AVAILABLE, 18),
-            ("Sana Malik", "sana.demo@example.test", "+923001110003", "B+", "Islamabad Capital Territory", "Islamabad", "F-8", AVAILABILITY_AVAILABLE, 12),
-            ("Usman Tariq", "usman.demo@example.test", "+923001110004", "O-", "Khyber Pakhtunkhwa", "Mardan", "Sheikh Maltoon", AVAILABILITY_AVAILABLE, 9),
-            ("Hira Siddiqui", "hira.demo@example.test", "+923001110005", "AB+", "Sindh", "Karachi", "Clifton", AVAILABILITY_AVAILABLE, 40),
-            ("Kamran Afridi", "kamran.demo@example.test", "+923001110006", "A-", "Khyber Pakhtunkhwa", "Charsadda", "Sardaryab Road", AVAILABILITY_UNAVAILABLE, 55),
-            ("Zainab Riaz", "zainab.demo@example.test", "+923001110007", "B-", "Punjab", "Rawalpindi", "Satellite Town", AVAILABILITY_AVAILABLE, 7),
-            ("Faisal Qureshi", "faisal.demo@example.test", "+923001110008", "AB-", "Balochistan", "Quetta", "Jinnah Town", AVAILABILITY_AVAILABLE, 32),
-            ("Maham Nawaz", "maham.demo@example.test", "+923001110009", "O+", "Punjab", "Multan", "Cantt", AVAILABILITY_AVAILABLE, 64),
-            ("Hamza Yusuf", "hamza.demo@example.test", "+923001110010", "A+", "Khyber Pakhtunkhwa", "Abbottabad", "Supply", AVAILABILITY_UNAVAILABLE, 90),
+            ("Ayesha Khan", "donor.demo@example.com", "+923001110001", "O+", "Khyber Pakhtunkhwa", "Peshawar", "Hayatabad", AVAILABILITY_AVAILABLE, 25),
+            ("Bilal Ahmed", "bilal.demo@example.com", "+923001110002", "A+", "Punjab", "Lahore", "Gulberg", AVAILABILITY_AVAILABLE, 18),
+            ("Sana Malik", "sana.demo@example.com", "+923001110003", "B+", "Islamabad Capital Territory", "Islamabad", "F-8", AVAILABILITY_AVAILABLE, 12),
+            ("Usman Tariq", "usman.demo@example.com", "+923001110004", "O-", "Khyber Pakhtunkhwa", "Mardan", "Sheikh Maltoon", AVAILABILITY_AVAILABLE, 9),
+            ("Hira Siddiqui", "hira.demo@example.com", "+923001110005", "AB+", "Sindh", "Karachi", "Clifton", AVAILABILITY_AVAILABLE, 40),
+            ("Kamran Afridi", "kamran.demo@example.com", "+923001110006", "A-", "Khyber Pakhtunkhwa", "Charsadda", "Sardaryab Road", AVAILABILITY_UNAVAILABLE, 55),
+            ("Zainab Riaz", "zainab.demo@example.com", "+923001110007", "B-", "Punjab", "Rawalpindi", "Satellite Town", AVAILABILITY_AVAILABLE, 7),
+            ("Faisal Qureshi", "faisal.demo@example.com", "+923001110008", "AB-", "Balochistan", "Quetta", "Jinnah Town", AVAILABILITY_AVAILABLE, 32),
+            ("Maham Nawaz", "maham.demo@example.com", "+923001110009", "O+", "Punjab", "Multan", "Cantt", AVAILABILITY_AVAILABLE, 64),
+            ("Hamza Yusuf", "hamza.demo@example.com", "+923001110010", "A+", "Khyber Pakhtunkhwa", "Abbottabad", "Supply", AVAILABILITY_UNAVAILABLE, 90),
         ]
 
         donor_profiles: list[DonorProfile] = []
@@ -193,7 +193,7 @@ def register_cli_commands(app: Flask) -> None:
 
         req_user = User(
             full_name="Tariq Mahmood",
-            email="requester.demo@example.test",
+            email="requester.demo@example.com",
             phone="+923002220001",
             role=ROLE_REQUESTER,
             account_status=ACCOUNT_ACTIVE,
@@ -304,5 +304,5 @@ def register_cli_commands(app: Flask) -> None:
         db.session.commit()
         click.echo(
             "Loaded fictional development dataset (10 donors, 1 requester, 4 requests, 6 donations, 1 report). "
-            "Use the email addresses ending in @example.test with your LIFELINK_DEMO_PASSWORD."
+            "Use the email addresses ending in @example.com with your LIFELINK_DEMO_PASSWORD."
         )

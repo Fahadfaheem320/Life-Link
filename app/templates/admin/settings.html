@@ -1,0 +1,48 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Admin Settings — {{ app_name }}{% endblock %}
+{% block page_title %}Administrator Settings{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="ll-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Administrator Profile</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3"><label class="form-label">Full Name</label><input type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Email</label><input type="email" value="{{ current_user.email }}" class="form-control" disabled></div>
+          <div class="mb-3"><label class="form-label">Phone</label><input type="text" name="phone" value="{{ current_user.phone }}" class="form-control" required></div>
+          <button type="submit" class="btn btn-ll-primary btn-sm">Update Profile</button>
+          <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-secondary btn-sm ms-2">Change Password</a>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="ll-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Active Runtime Policies (Environment-Configured)</h2>
+        <table class="table table-sm small mb-0">
+          <tbody>
+            <tr><td class="text-muted">Database Backend</td><td class="fw-semibold text-end">{{ policies.database_backend }}</td></tr>
+            <tr><td class="text-muted">Availability Stale Window</td><td class="fw-semibold text-end">{{ policies.availability_stale_days }} days</td></tr>
+            <tr><td class="text-muted">Default Request Expiry</td><td class="fw-semibold text-end">{{ policies.default_request_expiry_days }} days</td></tr>
+            <tr><td class="text-muted">Emergency Max Expiry</td><td class="fw-semibold text-end">{{ policies.max_emergency_expiry_days }} days</td></tr>
+            <tr><td class="text-muted">Match Notification Cap</td><td class="fw-semibold text-end">{{ policies.max_match_notifications }} donors</td></tr>
+            <tr><td class="text-muted">Login Rate Limit</td><td class="fw-semibold text-end">{{ policies.login_rate_limit_max }} / {{ policies.login_rate_limit_window_seconds }}s</td></tr>
+            <tr><td class="text-muted">Request Rate Limit</td><td class="fw-semibold text-end">{{ policies.request_rate_limit_max }} / hr</td></tr>
+            <tr><td class="text-muted">Secure Session Cookies</td><td class="fw-semibold text-end">{{ 'Enabled' if policies.session_cookie_secure else 'Disabled (HTTP local)' }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ll-card p-4">
+        <h2 class="h6 fw-bold mb-2">External Integrations Status</h2>
+        <ul class="list-unstyled small mb-0 d-grid gap-1 text-secondary">
+          <li><i class="bi bi-circle text-secondary me-2"></i>Email Delivery (SMTP): <strong>Not configured</strong> (admin-assisted recovery active)</li>
+          <li><i class="bi bi-circle text-secondary me-2"></i>SMS Notifications: <strong>Not configured</strong> (in-app notifications active)</li>
+          <li><i class="bi bi-circle text-secondary me-2"></i>GPS Nearby Search: <strong>Not enabled</strong> (city/province search active)</li>
+          <li><i class="bi bi-circle text-secondary me-2"></i>Hospital / Blood Bank API: <strong>Not configured</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}

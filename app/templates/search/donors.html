@@ -1,0 +1,161 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}Find Blood Donors — {{ app_name }}{% endblock %}
+
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Find Donors</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Find Blood Donors</h1>
+      <p class="text-secondary mb-0">Search active donors using exact blood-group matching, province, city, and self-reported availability.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_requester %}
+      <a href="{{ url_for('requester.new_request') }}" class="btn btn-ll-primary btn-touch">
+        <i class="bi bi-plus-circle"></i>Submit Blood Request
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="ll-card p-4 mb-4">
+    <form method="get" action="{{ url_for('search.donors') }}" class="row g-3 align-items-end">
+      <div class="col-md-6 col-lg-3">
+        <label for="f-q" class="form-label">Donor Name</label>
+        <input id="f-q" name="q" type="search" class="form-control" value="{{ filters.q }}" placeholder="Search by display name">
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label for="f-bg" class="form-label">Blood Group</label>
+        <select id="f-bg" name="blood_group" class="form-select">
+          <option value="">All Groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label for="f-prov" class="form-label">Province</label>
+        <select id="f-prov" name="province" class="form-select" data-city-target="searchCityList">
+          <option value="">All Provinces</option>
+          {% for prov in provinces %}
+            <option value="{{ prov }}" {% if filters.province == prov %}selected{% endif %}>{{ prov }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label for="f-city" class="form-label">City</label>
+        <input id="f-city" name="city" type="text" list="searchCityList" class="form-control" value="{{ filters.city }}" placeholder="Any city">
+        <datalist id="searchCityList">
+          {% for c in cities %}
+            <option value="{{ c }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label for="f-avail" class="form-label">Availability</label>
+        <select id="f-avail" name="availability" class="form-select">
+          <option value="" {% if not filters.availability %}selected{% endif %}>Any Status</option>
+          <option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available</option>
+          <option value="unavailable" {% if filters.availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-1 d-grid">
+        <button type="submit" class="btn btn-ll-primary btn-touch" aria-label="Apply filters">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+      <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+        <div class="small text-secondary">
+          Showing <strong>{{ pagination.total }}</strong> matching donor(s)
+          {% if has_filters %}
+            <a href="{{ url_for('search.donors') }}" class="ms-2 text-danger fw-semibold"><i class="bi bi-x-circle me-1"></i>Reset filters</a>
+          {% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label for="f-sort" class="small text-muted mb-0">Sort by:</label>
+          <select id="f-sort" name="sort" class="form-select form-select-sm" style="width:auto;">
+            {% for key, label in sort_options.items() %}
+              <option value="{{ key }}" {% if filters.sort == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Apply</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="ll-disclaimer-box mb-4 small">
+    <i class="bi bi-info-circle-fill me-1"></i>
+    Results use exact requested blood-group matching only and do not represent clinical compatibility confirmation. {{ medical_disclaimer }}
+  </div>
+
+  {% if donors %}
+    <div class="row g-3 g-lg-4">
+      {% for donor in donors %}
+        <div class="col-md-6 col-xl-4">
+          <div class="ll-card ll-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-start gap-3 mb-3">
+              <span class="ll-avatar">{{ donor.user.initials }}</span>
+              <div class="flex-grow-1 min-w-0">
+                <h2 class="h6 fw-bold mb-1 text-truncate">{{ donor.user.full_name }}</h2>
+                <div class="small text-secondary text-truncate">
+                  <i class="bi bi-geo-alt me-1"></i>{{ donor.city }}, {{ donor.province }}
+                </div>
+              </div>
+              {{ blood_badge(donor.blood_group) }}
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              {{ status_badge(donor.availability_status) }}
+              <span class="small text-muted">
+                Updated {{ donor.availability_updated_at|timeago }}
+              </span>
+            </div>
+
+            {% if donor.is_availability_stale(stale_days) and donor.is_available %}
+              <div class="small text-warning mb-2"><i class="bi bi-clock-history me-1"></i>Availability older than {{ stale_days }} days</div>
+            {% endif %}
+
+            {% if donor.show_donation_count %}
+              <div class="small text-secondary mb-3">
+                <i class="bi bi-award text-danger me-1"></i><strong>{{ donor.total_confirmed_donations }}</strong> confirmed donation(s)
+              </div>
+            {% endif %}
+
+            <div class="mt-auto d-flex gap-2 pt-3 border-top">
+              <a href="{{ url_for('search.donor_profile', donor_id=donor.id) }}" class="btn btn-outline-secondary btn-sm flex-grow-1 btn-touch">
+                View Profile
+              </a>
+              {% if current_user.is_authenticated and current_user.is_requester %}
+                <a href="{{ url_for('requester.new_request', donor_id=donor.id) }}" class="btn btn-ll-primary btn-sm flex-grow-1 btn-touch">
+                  Send Request
+                </a>
+              {% elif not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.login', next=url_for('requester.new_request', donor_id=donor.id)) }}" class="btn btn-ll-primary btn-sm flex-grow-1 btn-touch">
+                  Send Request
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {{ render_pagination(pagination, 'search.donors', filters) }}
+  {% else %}
+    <div class="ll-empty-state">
+      <i class="bi bi-search"></i>
+      <h2 class="h5 fw-bold mt-2 mb-1">No Matching Donors Found</h2>
+      <p class="text-muted small mb-3">Try broadening your city, province, or availability filters, or submit a public blood request.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{{ url_for('search.donors') }}" class="btn btn-outline-secondary btn-sm">Reset Filters</a>
+        <a href="{{ url_for('requester.new_request') if current_user.is_authenticated and current_user.is_requester else url_for('auth.register_requester') }}" class="btn btn-ll-primary btn-sm">Post a Blood Request</a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

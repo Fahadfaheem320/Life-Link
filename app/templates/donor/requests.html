@@ -1,0 +1,90 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}Blood Requests — {{ app_name }}{% endblock %}
+{% block page_title %}Blood Requests{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group" role="group" aria-label="Filter request scope">
+      <a href="{{ url_for('donor.incoming_requests', scope='matching') }}" class="btn btn-sm {% if scope == 'matching' %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">Matching &amp; Direct ({{ profile.blood_group }})</a>
+      <a href="{{ url_for('donor.incoming_requests', scope='all') }}" class="btn btn-sm {% if scope == 'all' %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">All Active Requests</a>
+      <a href="{{ url_for('donor.incoming_requests', scope='responded') }}" class="btn btn-sm {% if scope == 'responded' %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">My Responses</a>
+    </div>
+  </div>
+
+  <div class="ll-emergency-notice small mb-3">
+    <i class="bi bi-telephone-fill me-1"></i>{{ emergency_disclaimer }}
+  </div>
+
+  {% if scope == 'responded' %}
+    <div class="ll-card overflow-hidden">
+      {% if responses %}
+        <div class="table-responsive">
+          <table class="table ll-table">
+            <thead>
+              <tr><th>Ref</th><th>Blood Group</th><th>Hospital</th><th>Your Response</th><th>Contact Sharing</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for r in responses %}
+                <tr>
+                  <td class="fw-semibold">{{ r.blood_request.reference_code }}</td>
+                  <td>{{ blood_badge(r.blood_request.blood_group) }}</td>
+                  <td>{{ r.blood_request.hospital_name }}, {{ r.blood_request.city }}</td>
+                  <td>{{ status_badge(r.status, r.status_label) }}</td>
+                  <td>{{ 'Authorized' if r.contact_sharing_authorized else 'Private' }}</td>
+                  <td><a href="{{ url_for('donor.request_detail', request_id=r.blood_request_id) }}" class="btn btn-ll-soft btn-sm">Open</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-5 text-center text-muted small">You have not responded to any blood requests yet.</div>
+      {% endif %}
+    </div>
+    {{ render_pagination(pagination, 'donor.incoming_requests', {'scope': scope}) }}
+  {% else %}
+    {% if requests_list %}
+      <div class="row g-3">
+        {% for req in requests_list %}
+          {% set resp = response_map.get(req.id) %}
+          <div class="col-md-6 col-xl-4">
+            <div class="ll-card p-4 h-100 d-flex flex-column {% if req.urgency_level == 'emergency' %}ll-emergency-card{% endif %}">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                {{ blood_badge(req.blood_group, large=True) }}
+                <div class="text-end">
+                  {{ status_badge(req.urgency_level, req.urgency_label) }}
+                  {% if resp and resp.is_direct_request %}
+                    <div class="badge bg-dark mt-1">Direct Request</div>
+                  {% endif %}
+                </div>
+              </div>
+              <h2 class="h6 fw-bold mb-1">{{ req.hospital_name }}</h2>
+              <div class="small text-secondary mb-2">{{ req.city }}, {{ req.province }}</div>
+              <div class="small text-muted mb-3">
+                <div>{{ req.reference_code }} • {{ req.units_required }} unit(s)</div>
+                <div>Needed by: {{ req.required_date|fmt_date }}</div>
+              </div>
+              <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                {% if resp %}
+                  {{ status_badge(resp.status, resp.status_label) }}
+                {% else %}
+                  {{ status_badge(req.status, req.status_label) }}
+                {% endif %}
+                <a href="{{ url_for('donor.request_detail', request_id=req.id) }}" class="btn btn-ll-primary btn-sm">Review &amp; Respond</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {{ render_pagination(pagination, 'donor.incoming_requests', {'scope': scope}) }}
+    {% else %}
+      <div class="ll-empty-state">
+        <i class="bi bi-droplet"></i>
+        <h2 class="h6 fw-bold mt-2 mb-1">No Matching Active Requests</h2>
+        <p class="text-muted small mb-0">Check "All Active Requests" to browse requests across other blood groups and cities.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

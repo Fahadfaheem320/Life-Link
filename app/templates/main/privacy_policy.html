@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% block title %}Privacy Policy — {{ app_name }}{% endblock %}
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Privacy Policy</li>
+    </ol>
+  </nav>
+  <div class="ll-card p-4 p-lg-5">
+    <h1 class="h2 fw-bold mb-3">Privacy Policy</h1>
+    <p class="text-secondary small">Last updated: December 2026</p>
+    <h2 class="h5 fw-bold mt-4">1. Privacy by Default</h2>
+    <p class="text-secondary">LifeLink never publicly displays donor or requester phone numbers, email addresses, precise home addresses, or sensitive medical records.</p>
+    <h2 class="h5 fw-bold mt-4">2. Information We Collect</h2>
+    <p class="text-secondary">We collect only the details necessary to operate donor discovery and blood request coordination: full name, email address, phone number, role, and (for donors) blood group, province, city, optional general area, and self-reported availability.</p>
+    <h2 class="h5 fw-bold mt-4">3. Consent-Based Contact Sharing</h2>
+    <p class="text-secondary">A donor's contact details are shared with a requester only when the donor explicitly accepts that blood request and authorizes contact sharing for it.</p>
+    <h2 class="h5 fw-bold mt-4">4. Visibility &amp; Account Controls</h2>
+    <p class="text-secondary">Donors may choose Public, Registered Users Only, or Hidden visibility, toggle donation count visibility, deactivate their account, or submit a deletion request anytime from Account Settings.</p>
+    <h2 class="h5 fw-bold mt-4">5. Non-Identifying Blood Requests</h2>
+    <p class="text-secondary">Requesters must use patient initials or non-identifying ward codes and must not submit CNICs, phone numbers, email addresses, or private patient health records in public descriptions.</p>
+    <h2 class="h5 fw-bold mt-4">6. Security &amp; Audit Logging</h2>
+    <p class="text-secondary">Passwords are stored as salted cryptographic hashes. Administrative and security events are logged without storing passwords or session secrets.</p>
+  </div>
+{% endblock %}

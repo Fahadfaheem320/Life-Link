@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from datetime import UTC
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -156,9 +157,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
         now = utc_now()
         if dt.tzinfo is None:
-            from datetime import timezone
-
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         delta = now - dt
         seconds = int(delta.total_seconds())
         if seconds < 60:

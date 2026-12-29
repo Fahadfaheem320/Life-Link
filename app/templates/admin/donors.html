@@ -1,0 +1,46 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}Donor Management — {{ app_name }}{% endblock %}
+{% block page_title %}Donor Management{% endblock %}
+
+{% block content %}
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="ll-stat-card"><div class="ll-stat-label">Total Donor Profiles</div><div class="ll-stat-value">{{ summary.total }}</div></div></div>
+    <div class="col-sm-4"><div class="ll-stat-card"><div class="ll-stat-label">Active Available</div><div class="ll-stat-value text-success">{{ summary.available }}</div></div></div>
+    <div class="col-sm-4"><div class="ll-stat-card"><div class="ll-stat-label">Unavailable</div><div class="ll-stat-value text-secondary">{{ summary.unavailable }}</div></div></div>
+  </div>
+
+  <div class="ll-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-4 col-md-3"><label class="form-label small">Blood Group</label><select name="blood_group" class="form-select form-select-sm"><option value="">All</option>{% for bg in blood_groups %}<option value="{{ bg }}" {% if filters.blood_group == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}</select></div>
+      <div class="col-sm-4 col-md-3"><label class="form-label small">Availability</label><select name="availability" class="form-select form-select-sm"><option value="">All</option><option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available</option><option value="unavailable" {% if filters.availability == 'unavailable' %}selected{% endif %}>Unavailable</option></select></div>
+      <div class="col-sm-4 col-md-4"><label class="form-label small">City</label><input type="text" name="city" value="{{ filters.city }}" class="form-control form-control-sm" placeholder="Filter by city"></div>
+      <div class="col-md-2 d-grid"><button type="submit" class="btn btn-ll-primary btn-sm">Filter</button></div>
+    </form>
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table ll-table">
+        <thead><tr><th>Donor</th><th>Group</th><th>Location</th><th>Availability</th><th>Confirmed</th><th>Account</th><th></th></tr></thead>
+        <tbody>
+          {% for d in donors %}
+            <tr>
+              <td class="small fw-semibold">{{ d.user.full_name }}</td>
+              <td>{{ blood_badge(d.blood_group) }}</td>
+              <td class="small">{{ d.city }}, {{ d.province }}</td>
+              <td>{{ status_badge(d.availability_status) }}<div class="text-muted" style="font-size:0.72rem;">{{ d.availability_updated_at|timeago }}</div></td>
+              <td class="small fw-bold">{{ d.total_confirmed_donations }}</td>
+              <td>{{ status_badge(d.user.account_status, d.user.status_label) }}</td>
+              <td><a href="{{ url_for('admin.user_detail', user_id=d.user_id) }}" class="btn btn-outline-secondary btn-sm">Inspect</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No donors match your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {{ render_pagination(pagination, 'admin.donors_list', filters) }}
+{% endblock %}

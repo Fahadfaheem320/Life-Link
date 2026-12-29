@@ -1,0 +1,101 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, status_badge %}
+
+{% block title %}Donation History — {{ app_name }}{% endblock %}
+{% block page_title %}Donation History{% endblock %}
+
+{% block content %}
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Confirmed Completed</div>
+        <div class="ll-stat-value text-success">{{ counts.completed }}</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Scheduled</div>
+        <div class="ll-stat-value text-warning">{{ counts.scheduled }}</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Cancelled</div>
+        <div class="ll-stat-value text-secondary">{{ counts.cancelled }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ll-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h6 fw-bold mb-0">Monthly Confirmed Donations</h2>
+      <span class="small text-muted">Last confirmed: {{ profile.last_donation_date|fmt_date if profile.last_donation_date else 'None yet' }}</span>
+    </div>
+    <div class="ll-chart-box">
+      <canvas id="donorActivityChart"></canvas>
+    </div>
+    <script id="donorActivityData" type="application/json">{{ monthly_activity|tojson }}</script>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{{ url_for('donor.donations') }}" class="btn btn-sm {% if not status_filter %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+    <a href="{{ url_for('donor.donations', status='scheduled') }}" class="btn btn-sm {% if status_filter == 'scheduled' %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">Scheduled</a>
+    <a href="{{ url_for('donor.donations', status='completed') }}" class="btn btn-sm {% if status_filter == 'completed' %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">Completed</a>
+    <a href="{{ url_for('donor.donations', status='cancelled') }}" class="btn btn-sm {% if status_filter == 'cancelled' %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">Cancelled</a>
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    {% if donations %}
+      <div class="table-responsive">
+        <table class="table ll-table">
+          <thead>
+            <tr><th>Date</th><th>Hospital / Blood Bank</th><th>Request</th><th>Status</th><th>Confirmation</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for d in donations %}
+              <tr>
+                <td>{{ d.donation_date|fmt_date }}</td>
+                <td>{{ d.hospital_name }}{% if d.city %}<div class="text-muted small">{{ d.city }}</div>{% endif %}</td>
+                <td>{% if d.blood_request %}<a href="{{ url_for('donor.request_detail', request_id=d.blood_request_id) }}">{{ d.blood_request.reference_code }}</a>{% else %}—{% endif %}</td>
+                <td>{{ status_badge(d.status, d.status_label) }}</td>
+                <td class="small">
+                  {% if d.status == 'completed' %}
+                    <span class="text-success"><i class="bi bi-check-all"></i> Confirmed {{ d.confirmed_at|fmt_date }}</span>
+                  {% elif d.status == 'scheduled' %}
+                    <div>Donor: {{ '✓' if d.donor_confirmed_at else 'Pending' }}</div>
+                    <div>Requester: {{ '✓' if d.requester_confirmed_at else 'Pending' }}</div>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  {% if d.status == 'scheduled' %}
+                    <div class="d-flex gap-1">
+                      {% if not d.donor_confirmed_at %}
+                        <form method="post" action="{{ url_for('donor.confirm_donor_donation', donation_id=d.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{{ url_for('donor.cancel_donor_donation', donation_id=d.id) }}" data-confirm="Cancel this scheduled donation?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                      </form>
+                    </div>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted small">
+        <i class="bi bi-clock-history fs-2 d-block mb-2"></i>No donation records found for this filter.
+      </div>
+    {% endif %}
+  </div>
+  {{ render_pagination(pagination, 'donor.donations', {'status': status_filter} if status_filter else {}) }}
+{% endblock %}

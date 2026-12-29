@@ -1,0 +1,204 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}Donor Dashboard — {{ app_name }}{% endblock %}
+{% block page_title %}Donor Overview{% endblock %}
+
+{% block content %}
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-red"><i class="bi bi-heart-pulse-fill"></i></div>
+        <div>
+          <div class="ll-stat-value">{{ stats.confirmed_donations }}</div>
+          <div class="ll-stat-label">Confirmed Donations</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-amber"><i class="bi bi-envelope-exclamation-fill"></i></div>
+        <div>
+          <div class="ll-stat-value">{{ stats.pending_requests }}</div>
+          <div class="ll-stat-label">Pending Direct Requests</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-blue"><i class="bi bi-check2-circle"></i></div>
+        <div>
+          <div class="ll-stat-value">{{ stats.accepted_requests }}</div>
+          <div class="ll-stat-label">Accepted Requests</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-green"><i class="bi bi-toggle-on"></i></div>
+        <div>
+          <div id="availabilityCardValue" class="ll-stat-value" style="font-size:1.35rem;">{{ 'Available' if profile.is_available else 'Unavailable' }}</div>
+          <div class="ll-stat-label">Blood Group {{ profile.blood_group }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Availability Toggle & Profile Completion -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h2 class="h6 fw-bold mb-1">Donation Availability Status</h2>
+            <p class="small text-secondary mb-1">
+              Self-reported status:
+              <strong id="availabilityStatusText" class="{% if profile.is_available %}text-success{% else %}text-secondary{% endif %}">
+                {{ 'Available' if profile.is_available else 'Unavailable' }}
+              </strong>
+            </p>
+            <div id="availabilityUpdatedText" class="text-muted" style="font-size:0.78rem;">
+              Updated {{ profile.availability_updated_at|fmt_datetime }}
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('donor.toggle_availability') }}" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input id="availabilityStatusValue" type="hidden" name="status" value="{{ 'unavailable' if profile.is_available else 'available' }}">
+            <div class="form-check form-switch ll-avail-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="availSwitch" data-availability-switch {% if profile.is_available %}checked{% endif %} aria-label="Toggle availability status">
+            </div>
+            <button type="submit" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-block">Save</button>
+          </form>
+        </div>
+        {% if is_stale and profile.is_available %}
+          <div class="alert alert-warning py-2 px-3 small mt-3 mb-0">
+            <i class="bi bi-clock-history me-1"></i>Your availability was last updated over {{ stale_days }} days ago. Toggle or re-save to confirm it is current.
+          </div>
+        {% endif %}
+        <div class="small text-muted mt-3 pt-2 border-top">
+          <i class="bi bi-info-circle me-1"></i>Availability is self-reported and does not guarantee medical eligibility. Final screening is performed by medical professionals.
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="ll-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 fw-bold mb-0">Profile Completion</h2>
+            <span class="fw-bold text-danger">{{ completion }}%</span>
+          </div>
+          <div class="progress mb-3" style="height:10px;border-radius:99px;">
+            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ completion }}%" aria-valuenow="{{ completion }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <p class="small text-secondary mb-3">Adding your general area and a short bio helps hospitals and families coordinate accurately while keeping contact details private.</p>
+        </div>
+        <a href="{{ url_for('donor.edit_profile') }}" class="btn btn-ll-soft btn-sm align-self-start">
+          <i class="bi bi-pencil me-1"></i>Update Profile
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Requests & Donation Activity Chart -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-7">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Active Blood Requests</h2>
+          <a href="{{ url_for('donor.incoming_requests') }}" class="small fw-semibold">View all</a>
+        </div>
+        {% if recent_requests %}
+          <div class="list-group list-group-flush">
+            {% for req in recent_requests %}
+              {% set resp = response_map.get(req.id) %}
+              <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                  {{ blood_badge(req.blood_group) }}
+                  <div class="min-w-0">
+                    <div class="fw-semibold small text-truncate">{{ req.hospital_name }}</div>
+                    <div class="text-muted" style="font-size:0.78rem;">{{ req.city }} • {{ req.required_date|fmt_date }} • {{ req.reference_code }}</div>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  {{ status_badge(req.urgency_level, req.urgency_label) }}
+                  {% if resp %}
+                    {{ status_badge(resp.status, resp.status_label) }}
+                  {% endif %}
+                  <a href="{{ url_for('donor.request_detail', request_id=req.id) }}" class="btn btn-outline-secondary btn-sm">Open</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted small">
+            <i class="bi bi-inbox fs-2 d-block mb-2"></i>No active blood requests right now.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-xl-5">
+      <div class="ll-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Confirmed Donation Activity (6 Months)</h2>
+        <div class="ll-chart-box">
+          <canvas id="donorActivityChart"></canvas>
+        </div>
+        <script id="donorActivityData" type="application/json">{{ monthly_activity|tojson }}</script>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Donations & Notifications -->
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Donation History</h2>
+          <a href="{{ url_for('donor.donations') }}" class="small fw-semibold">Full history</a>
+        </div>
+        {% if recent_donations %}
+          <div class="table-responsive">
+            <table class="table ll-table">
+              <thead>
+                <tr><th>Date</th><th>Hospital</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for d in recent_donations %}
+                  <tr>
+                    <td>{{ d.donation_date|fmt_date }}</td>
+                    <td>{{ d.hospital_name }}</td>
+                    <td>{{ status_badge(d.status, d.status_label) }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0 py-3 text-center">No donation records yet. Completed donations appear after confirmation.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Notifications</h2>
+          <a href="{{ url_for('notifications.index') }}" class="small fw-semibold">View all</a>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for n in recent_notifications %}
+            <a href="{{ url_for('notifications.open_notification', notification_id=n.id) }}" class="list-group-item list-group-item-action px-0 py-2">
+              <div class="d-flex justify-content-between small">
+                <span class="fw-semibold {% if not n.is_read %}text-danger{% endif %}">{{ n.title }}</span>
+                <span class="text-muted">{{ n.created_at|timeago }}</span>
+              </div>
+              <div class="text-muted small text-truncate">{{ n.message }}</div>
+            </a>
+          {% else %}
+            <p class="small text-muted text-center py-3 mb-0">No notifications yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

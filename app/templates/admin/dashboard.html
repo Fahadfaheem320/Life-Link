@@ -1,0 +1,190 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}Admin Dashboard — {{ app_name }}{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+
+{% block content %}
+  <!-- 6 Required Admin KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Total Users</div>
+        <div class="ll-stat-value mt-1">{{ stats.total_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Registered Donors</div>
+        <div class="ll-stat-value text-danger mt-1">{{ stats.registered_donors }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Available Donors</div>
+        <div class="ll-stat-value text-success mt-1">{{ stats.available_donors }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Active Requests</div>
+        <div class="ll-stat-value text-primary mt-1">{{ stats.active_requests }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Emergency Req.</div>
+        <div class="ll-stat-value text-danger mt-1">{{ stats.emergency_requests }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="ll-stat-card">
+        <div class="ll-stat-label">Confirmed Donations</div>
+        <div class="ll-stat-value text-success mt-1">{{ stats.confirmed_donations }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if stats.pending_reports > 0 %}
+    <div class="alert alert-warning d-flex justify-content-between align-items-center rounded-3 border-0 shadow-sm mb-4">
+      <span><i class="bi bi-flag-fill me-2"></i><strong>{{ stats.pending_reports }}</strong> pending moderation report(s) awaiting review.</span>
+      <a href="{{ url_for('admin.reports_list', status='pending') }}" class="btn btn-warning btn-sm fw-semibold">Review Queue</a>
+    </div>
+  {% endif %}
+
+  <!-- 4 Required Charts (CSP-safe JSON payload) -->
+  <script id="adminAnalyticsData" type="application/json">{{ analytics|tojson }}</script>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="ll-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Blood Group Distribution</h2>
+        <div class="ll-chart-box"><canvas id="bloodGroupChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="ll-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Donor Registration Trends (6 Months)</h2>
+        <div class="ll-chart-box"><canvas id="registrationTrendChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="ll-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Monthly Confirmed Donations</h2>
+        <div class="ll-chart-box"><canvas id="monthlyDonationsChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="ll-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Request Status Distribution</h2>
+        <div class="ll-chart-box"><canvas id="requestStatusChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Required Tables -->
+  <div class="row g-3">
+    <div class="col-xl-6">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Users</h2>
+          <a href="{{ url_for('admin.users_list') }}" class="small fw-semibold">Manage</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table ll-table">
+            <thead><tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {% for u in recent_users %}
+                <tr>
+                  <td><div class="fw-semibold small">{{ u.full_name }}</div><div class="text-muted" style="font-size:0.75rem;">{{ u.email }}</div></td>
+                  <td class="small">{{ u.role_label }}</td>
+                  <td>{{ status_badge(u.account_status, u.status_label) }}</td>
+                  <td><a href="{{ url_for('admin.user_detail', user_id=u.id) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-center text-muted small py-3">No users found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Blood Requests</h2>
+          <a href="{{ url_for('admin.requests_list') }}" class="small fw-semibold">Manage</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table ll-table">
+            <thead><tr><th>Ref</th><th>Group</th><th>Urgency</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for r in recent_requests %}
+                <tr>
+                  <td class="small fw-semibold">{{ r.reference_code }}<div class="text-muted fw-normal">{{ r.city }}</div></td>
+                  <td>{{ blood_badge(r.blood_group) }}</td>
+                  <td>{{ status_badge(r.urgency_level, r.urgency_label) }}</td>
+                  <td>{{ status_badge(r.status, r.status_label) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-center text-muted small py-3">No blood requests yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Donations</h2>
+          <a href="{{ url_for('admin.donations_list') }}" class="small fw-semibold">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table ll-table">
+            <thead><tr><th>Donor</th><th>Hospital</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for d in recent_donations %}
+                <tr>
+                  <td class="small fw-semibold">{{ d.donor.user.full_name }}</td>
+                  <td class="small">{{ d.hospital_name }}</td>
+                  <td class="small">{{ d.donation_date|fmt_date }}</td>
+                  <td>{{ status_badge(d.status, d.status_label) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-center text-muted small py-3">No donation records yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Pending Reports</h2>
+          <a href="{{ url_for('admin.reports_list') }}" class="small fw-semibold">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table ll-table">
+            <thead><tr><th>Category</th><th>Target</th><th>Created</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for rep in pending_reports %}
+                <tr>
+                  <td class="small fw-semibold">{{ rep.category_label }}</td>
+                  <td class="small">{% if rep.target_request %}{{ rep.target_request.reference_code }}{% elif rep.target_user %}User #{{ rep.target_user_id }}{% endif %}</td>
+                  <td class="small">{{ rep.created_at|timeago }}</td>
+                  <td>{{ status_badge(rep.status, rep.status_label) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-center text-muted small py-3">No pending reports.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

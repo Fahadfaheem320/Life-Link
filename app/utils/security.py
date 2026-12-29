@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
@@ -31,7 +31,7 @@ SENSITIVE_KEYS = {
 
 def utc_now() -> datetime:
     """Return current timezone-aware UTC datetime."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def generate_secure_token(num_bytes: int = 32) -> str:

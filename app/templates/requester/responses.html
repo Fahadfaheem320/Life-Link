@@ -1,0 +1,45 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}Donor Responses — {{ app_name }}{% endblock %}
+{% block page_title %}Donor Responses{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap gap-1 mb-3">
+    <a href="{{ url_for('requester.responses') }}" class="btn btn-sm {% if not status_filter %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+    {% for s in ['pending', 'accepted', 'declined', 'withdrawn'] %}
+      <a href="{{ url_for('requester.responses', status=s) }}" class="btn btn-sm {% if status_filter == s %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">{{ s|title }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    {% if responses %}
+      <div class="table-responsive">
+        <table class="table ll-table">
+          <thead><tr><th>Request</th><th>Donor</th><th>Group</th><th>Status</th><th>Authorized Contact</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for r in responses %}
+              <tr>
+                <td class="fw-semibold">{{ r.blood_request.reference_code }}</td>
+                <td>{{ r.donor.user.full_name }}<div class="text-muted small">{{ r.donor.city }}</div></td>
+                <td>{{ blood_badge(r.donor.blood_group) }}</td>
+                <td>{{ status_badge(r.status, r.status_label) }}</td>
+                <td class="small">
+                  {% if r.status == 'accepted' and r.contact_sharing_authorized %}
+                    {{ r.donor.user.phone }}<br>{{ r.donor.user.email }}
+                  {% else %}
+                    <span class="text-muted"><i class="bi bi-lock"></i> Not authorized</span>
+                  {% endif %}
+                </td>
+                <td><a href="{{ url_for('requester.request_detail', request_id=r.blood_request_id) }}" class="btn btn-ll-soft btn-sm">Open Request</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted small">No donor responses match this filter.</div>
+    {% endif %}
+  </div>
+  {{ render_pagination(pagination, 'requester.responses', {'status': status_filter} if status_filter else {}) }}
+{% endblock %}

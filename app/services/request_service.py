@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import secrets
 import string
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from flask import current_app
 from sqlalchemy import case, func
@@ -68,7 +68,7 @@ def calculate_expires_at(required_date: date, urgency_level: str) -> datetime:
     default_days = int(current_app.config.get("DEFAULT_REQUEST_EXPIRY_DAYS", 7))
     emergency_days = int(current_app.config.get("MAX_EMERGENCY_EXPIRY_DAYS", 3))
 
-    end_of_required_day = datetime.combine(required_date, time(23, 59, 59), tzinfo=timezone.utc)
+    end_of_required_day = datetime.combine(required_date, time(23, 59, 59), tzinfo=UTC)
     if urgency_level == URGENCY_EMERGENCY:
         cap = now + timedelta(days=emergency_days)
         return max(now + timedelta(hours=12), min(end_of_required_day + timedelta(days=1), cap))

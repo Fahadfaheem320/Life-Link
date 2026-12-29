@@ -5,6 +5,7 @@ description = "LifeLink — Blood Donor Finder and Blood Request Management Syst
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
 filterwarnings = [

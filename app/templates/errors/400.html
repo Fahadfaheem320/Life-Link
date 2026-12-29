@@ -1,0 +1,10 @@
+{% extends "layouts/base.html" %}
+{% block title %}400 Bad Request — {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="text-center py-5">
+    <div class="display-2 fw-bold text-danger">400</div>
+    <h1 class="h3 fw-bold mb-2">Bad Request</h1>
+    <p class="text-secondary mx-auto mb-4" style="max-width:480px;">{{ error_detail or "The request could not be processed. Please check your input and try again." }}</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-ll-primary btn-touch">Return Home</a>
+  </div>
+{% endblock %}

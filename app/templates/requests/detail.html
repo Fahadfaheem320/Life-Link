@@ -1,0 +1,91 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}Request {{ blood_request.reference_code }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('requests.index') }}">Blood Requests</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ blood_request.reference_code }}</li>
+    </ol>
+  </nav>
+
+  <div class="ll-emergency-notice mb-4 small">
+    <i class="bi bi-telephone-fill me-1"></i>
+    {{ emergency_disclaimer }}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="ll-card p-4 p-lg-5 {% if blood_request.urgency_level == 'emergency' %}ll-emergency-card{% endif %}">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+          <div class="d-flex align-items-center gap-3">
+            {{ blood_badge(blood_request.blood_group, large=True) }}
+            <div>
+              <h1 class="h4 fw-bold mb-1">{{ blood_request.reference_code }}</h1>
+              <div class="text-secondary small">{{ blood_request.hospital_name }} — {{ blood_request.city }}, {{ blood_request.province }}</div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {{ status_badge(blood_request.urgency_level, blood_request.urgency_label) }}
+            {{ status_badge(blood_request.status, blood_request.status_label) }}
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3">
+              <div class="small text-muted">Patient Ref</div>
+              <div class="fw-bold">{{ blood_request.patient_reference }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3">
+              <div class="small text-muted">Units Required</div>
+              <div class="fw-bold">{{ blood_request.units_required }} unit(s)</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3">
+              <div class="small text-muted">Required Date</div>
+              <div class="fw-bold">{{ blood_request.required_date|fmt_date }}</div>
+            </div>
+          </div>
+        </div>
+
+        {% if blood_request.additional_info %}
+          <h2 class="h6 fw-bold mb-2">Additional Information</h2>
+          <p class="text-secondary mb-3">{{ blood_request.additional_info }}</p>
+        {% endif %}
+
+        <div class="small text-muted border-top pt-3">
+          <i class="bi bi-people me-1"></i>{{ accepted_count }} donor(s) currently accepted • Expires {{ blood_request.expires_at|fmt_datetime }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="ll-card p-4 mb-3">
+        <h2 class="h6 fw-bold mb-3">Can You Help?</h2>
+        {% if blood_request.is_active %}
+          <a href="{{ url_for('auth.login', next=url_for('donor.request_detail', request_id=blood_request.id)) }}" class="btn btn-ll-primary w-100 btn-touch mb-2">
+            Sign in as Donor to Respond
+          </a>
+          <a href="{{ url_for('auth.register_donor') }}" class="btn btn-outline-secondary w-100 btn-sm mb-3">
+            New here? Become a Donor
+          </a>
+        {% else %}
+          <p class="small text-muted">This request is no longer active.</p>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('requests.report_request', request_id=blood_request.id) }}" class="btn btn-outline-danger btn-sm w-100">
+            <i class="bi bi-flag me-1"></i>Report Misleading Request
+          </a>
+        {% endif %}
+      </div>
+      <div class="ll-disclaimer-box small">{{ medical_disclaimer }}</div>
+    </div>
+  </div>
+{% endblock %}

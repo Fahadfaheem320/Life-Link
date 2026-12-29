@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+{% block title %}Terms and Conditions — {{ app_name }}{% endblock %}
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Terms and Conditions</li>
+    </ol>
+  </nav>
+  <div class="ll-card p-4 p-lg-5">
+    <h1 class="h2 fw-bold mb-3">Terms and Conditions</h1>
+    <p class="text-secondary small">Last updated: December 2026</p>
+    <div class="ll-disclaimer-box mb-4">
+      <strong>Medical Disclaimer:</strong> {{ medical_disclaimer }}
+    </div>
+    <h2 class="h5 fw-bold mt-3">1. Self-Reported Information</h2>
+    <p class="text-secondary">Donor availability and blood group entries are self-reported by users. LifeLink does not diagnose, screen, verify medical eligibility, or confirm blood compatibility.</p>
+    <h2 class="h5 fw-bold mt-3">2. Voluntary Participation</h2>
+    <p class="text-secondary">Blood donation through LifeLink is strictly voluntary. Users must never charge money for blood donations, harass donors, or submit fraudulent blood requests.</p>
+    <h2 class="h5 fw-bold mt-3">3. Emergency Services</h2>
+    <p class="text-secondary">{{ emergency_disclaimer }}</p>
+    <h2 class="h5 fw-bold mt-3">4. Moderation &amp; Suspension</h2>
+    <p class="text-secondary">Administrators may investigate reports, hide inappropriate content, cancel fraudulent requests, or suspend accounts that violate safety rules or privacy standards.</p>
+    <h2 class="h5 fw-bold mt-3">5. Limitation of Liability</h2>
+    <p class="text-secondary">LifeLink is a coordination tool and cannot guarantee donor response times, donor availability, or clinical outcomes. All medical procedures must be conducted by qualified professionals at licensed facilities.</p>
+  </div>
+{% endblock %}

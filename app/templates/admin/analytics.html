@@ -1,0 +1,50 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Analytics — {{ app_name }}{% endblock %}
+{% block page_title %}Platform Analytics{% endblock %}
+
+{% block content %}
+  <div class="ll-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-4 col-md-3"><label class="form-label small">Start Date</label><input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm"></div>
+      <div class="col-sm-4 col-md-3"><label class="form-label small">End Date</label><input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm"></div>
+      <div class="col-sm-4 col-md-2"><label class="form-label small">Trend Window</label>
+        <select name="months" class="form-select form-select-sm">
+          <option value="3" {% if filters.months == 3 %}selected{% endif %}>3 Months</option>
+          <option value="6" {% if filters.months == 6 %}selected{% endif %}>6 Months</option>
+          <option value="12" {% if filters.months == 12 %}selected{% endif %}>12 Months</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button type="submit" class="btn btn-ll-primary btn-sm">Apply</button></div>
+      <div class="col-md-2 d-grid"><a href="{{ url_for('admin.analytics') }}" class="btn btn-outline-secondary btn-sm">Reset</a></div>
+    </form>
+  </div>
+
+  <!-- Summary Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="ll-stat-card"><div class="ll-stat-label">Donors (Range)</div><div class="ll-stat-value text-danger">{{ analytics.totals.donors_in_range }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ll-stat-card"><div class="ll-stat-label">Requests (Range)</div><div class="ll-stat-value text-primary">{{ analytics.totals.requests_in_range }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ll-stat-card"><div class="ll-stat-label">Confirmed Donations</div><div class="ll-stat-value text-success">{{ analytics.totals.donations_in_range }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ll-stat-card"><div class="ll-stat-label">Fulfillment Rate</div><div class="ll-stat-value">{{ analytics.totals.fulfillment_rate }}%</div></div></div>
+  </div>
+
+  <!-- Safe CSV Exports -->
+  <div class="ll-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span class="small fw-semibold"><i class="bi bi-download me-1"></i>Export Privacy-Safe Aggregate Reports (CSV)</span>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('admin.export_analytics_csv', report='blood_groups', start_date=filters.start_date, end_date=filters.end_date) }}" class="btn btn-outline-secondary btn-sm">Blood Groups</a>
+      <a href="{{ url_for('admin.export_analytics_csv', report='requests_summary', start_date=filters.start_date, end_date=filters.end_date) }}" class="btn btn-outline-secondary btn-sm">Requests Summary</a>
+      <a href="{{ url_for('admin.export_analytics_csv', report='donations_monthly', start_date=filters.start_date, end_date=filters.end_date) }}" class="btn btn-outline-secondary btn-sm">Monthly Activity</a>
+      <a href="{{ url_for('admin.export_analytics_csv', report='donors_by_city') }}" class="btn btn-outline-secondary btn-sm">Donors by City</a>
+    </div>
+  </div>
+
+  <script id="adminAnalyticsData" type="application/json">{{ analytics|tojson }}</script>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="ll-card p-4"><h2 class="h6 fw-bold mb-3">Donor Blood-Group Distribution</h2><div class="ll-chart-box"><canvas id="bloodGroupChart"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="ll-card p-4"><h2 class="h6 fw-bold mb-3">Active vs Unavailable Donors</h2><div class="ll-chart-box"><canvas id="availabilityChart"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="ll-card p-4"><h2 class="h6 fw-bold mb-3">Monthly Donor Registrations</h2><div class="ll-chart-box"><canvas id="registrationTrendChart"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="ll-card p-4"><h2 class="h6 fw-bold mb-3">Monthly Confirmed Donations</h2><div class="ll-chart-box"><canvas id="monthlyDonationsChart"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="ll-card p-4"><h2 class="h6 fw-bold mb-3">Request Fulfillment / Status</h2><div class="ll-chart-box"><canvas id="requestStatusChart"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="ll-card p-4"><h2 class="h6 fw-bold mb-3">Request Urgency Distribution</h2><div class="ll-chart-box"><canvas id="urgencyChart"></canvas></div></div></div>
+  </div>
+{% endblock %}

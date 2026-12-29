@@ -1,0 +1,52 @@
+{% extends "layouts/base.html" %}
+{% block title %}About Us — {{ app_name }}{% endblock %}
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">About Us</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4 align-items-center mb-5">
+    <div class="col-lg-7">
+      <h1 class="fw-bold mb-3">About LifeLink</h1>
+      <p class="lead text-secondary">LifeLink is a privacy-focused blood donor finder and blood request coordination platform designed to help communities connect quickly and safely.</p>
+      <p class="text-secondary">Instead of posting personal phone numbers and sensitive patient records across public chat groups, LifeLink provides structured blood requests, consent-driven donor contact sharing, dual-confirmed donation history, and transparent moderation workflows.</p>
+      <div class="ll-disclaimer-box mt-3">
+        <strong>Scope &amp; Safety:</strong> {{ medical_disclaimer }}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="ll-card p-4">
+        <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Live Platform Snapshot</h2>
+        <div class="row g-3 text-center">
+          <div class="col-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="fs-3 fw-bold text-danger">{{ stats.registered_donors }}</div>
+              <div class="small text-muted">Registered Donors</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="fs-3 fw-bold text-success">{{ stats.available_donors }}</div>
+              <div class="small text-muted">Available Now</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="fs-3 fw-bold text-primary">{{ stats.completed_donations }}</div>
+              <div class="small text-muted">Confirmed Donations</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="fs-3 fw-bold text-warning">{{ stats.active_requests }}</div>
+              <div class="small text-muted">Active Requests</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}{{ donor.user.full_name }} — Donor Profile — {{ app_name }}{% endblock %}
+
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('search.donors') }}">Find Donors</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ donor.user.full_name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="ll-card p-4 p-lg-5">
+        <div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+          <span class="ll-avatar ll-avatar-lg">{{ donor.user.initials }}</span>
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h1 class="h3 fw-bold mb-0">{{ donor.user.full_name }}</h1>
+              {{ blood_badge(donor.blood_group, large=True) }}
+            </div>
+            <p class="text-secondary mb-2">
+              <i class="bi bi-geo-alt me-1"></i>
+              {% if donor.general_area %}{{ donor.general_area }}, {% endif %}{{ donor.city }}, {{ donor.province }}
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              {{ status_badge(donor.availability_status) }}
+              <span class="small text-muted">Availability updated {{ donor.availability_updated_at|timeago }}</span>
+              {% if is_stale and donor.is_available %}
+                <span class="badge bg-warning text-dark">Stale (&gt; {{ stale_days }}d)</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if donor.bio %}
+          <hr>
+          <h2 class="h6 fw-bold mb-2">About</h2>
+          <p class="text-secondary mb-0">{{ donor.bio }}</p>
+        {% endif %}
+
+        <hr>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="small text-muted">Blood Group</div>
+              <div class="fw-bold fs-5 text-danger">{{ donor.blood_group }}</div>
+            </div>
+          </div>
+          {% if show_count %}
+            <div class="col-sm-6">
+              <div class="p-3 bg-light rounded-3">
+                <div class="small text-muted">Confirmed Completed Donations</div>
+                <div class="fw-bold fs-5">{{ donor.total_confirmed_donations }}</div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if show_contact %}
+          <div class="alert alert-success border-0 rounded-3 mt-4 mb-0">
+            <h3 class="h6 fw-bold mb-2"><i class="bi bi-unlock-fill me-1"></i>Authorized Contact Details</h3>
+            <div class="small">
+              <div><strong>Phone:</strong> {{ donor.user.phone }}</div>
+              <div><strong>Email:</strong> {{ donor.user.email }}</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="alert alert-light border rounded-3 mt-4 mb-0 small text-secondary">
+            <i class="bi bi-lock-fill me-1"></i>
+            <strong>Contact details are protected.</strong> Private phone numbers and emails are shown only if the donor explicitly accepts your blood request and authorizes contact sharing.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="ll-card p-4 mb-3">
+        <h2 class="h6 fw-bold mb-3">Coordinate a Request</h2>
+        {% if current_user.is_authenticated and current_user.id == donor.user_id %}
+          <a href="{{ url_for('donor.edit_profile') }}" class="btn btn-ll-primary w-100 btn-touch mb-2">Edit My Profile</a>
+          <a href="{{ url_for('donor.dashboard') }}" class="btn btn-outline-secondary w-100 btn-touch">Back to Dashboard</a>
+        {% elif current_user.is_authenticated and current_user.is_requester %}
+          <a href="{{ url_for('requester.new_request', donor_id=donor.id) }}" class="btn btn-ll-primary w-100 btn-touch mb-2">
+            <i class="bi bi-send"></i>Send Blood Request
+          </a>
+          <a href="{{ url_for('requests.report_user', user_id=donor.user_id) }}" class="btn btn-outline-danger btn-sm w-100">
+            <i class="bi bi-flag me-1"></i>Report Suspicious Profile
+          </a>
+        {% elif not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.login', next=url_for('requester.new_request', donor_id=donor.id)) }}" class="btn btn-ll-primary w-100 btn-touch mb-2">
+            Sign in to Send Request
+          </a>
+          <a href="{{ url_for('auth.register_requester') }}" class="btn btn-outline-secondary w-100 btn-sm">Create Requester Account</a>
+        {% else %}
+          <p class="small text-muted mb-2">Blood requests can be submitted by requester accounts.</p>
+          {% if current_user.id != donor.user_id %}
+            <a href="{{ url_for('requests.report_user', user_id=donor.user_id) }}" class="btn btn-outline-danger btn-sm w-100">
+              <i class="bi bi-flag me-1"></i>Report Suspicious Profile
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="ll-disclaimer-box small">
+        <strong>Medical Reminder:</strong> {{ medical_disclaimer }}
+      </div>
+    </div>
+  </div>
+{% endblock %}

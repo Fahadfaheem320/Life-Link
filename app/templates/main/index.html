@@ -1,0 +1,256 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import render_flashes, blood_badge, status_badge %}
+
+{% block title %}{{ app_name }} — Find a Blood Donor. Help Save a Life.{% endblock %}
+
+{% block full_bleed_content %}
+  <div class="container pt-3">
+    {{ render_flashes() }}
+  </div>
+
+  <!-- Hero Section -->
+  <section class="ll-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="ll-hero-badge mb-3">
+            <i class="bi bi-heart-pulse-fill text-danger"></i>
+            Voluntary Blood Donor Network
+          </span>
+          <h1 class="ll-hero-title mb-3">
+            Find a Blood Donor.<br>
+            <span>Help Save a Life.</span>
+          </h1>
+          <p class="lead text-secondary mb-4" style="font-size:1.08rem;">
+            LifeLink connects patients, families, and hospitals with consenting voluntary blood donors by blood group, province, city, and self-reported availability.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('search.donors') }}" class="btn btn-ll-primary btn-lg btn-touch px-4">
+              <i class="bi bi-search"></i>Find Blood Donors
+            </a>
+            <a href="{{ url_for('auth.register_donor') }}" class="btn btn-ll-outline btn-lg btn-touch px-4">
+              <i class="bi bi-droplet-fill"></i>Become a Donor
+            </a>
+          </div>
+          <p class="small text-muted mt-3 mb-0">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            Privacy-first platform — private phone numbers and emails are never publicly displayed.
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <div class="ll-hero-image-frame">
+            <img src="{{ url_for('static', filename='images/hero-illustration.jpg') }}" alt="Healthcare professional consulting with a voluntary blood donor in a bright clinic">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Donor Search -->
+  <div class="container">
+    <div class="ll-quick-search">
+      <form method="get" action="{{ url_for('search.donors') }}" class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-2">
+          <label for="qs-group" class="form-label">Blood Group</label>
+          <select id="qs-group" name="blood_group" class="form-select">
+            <option value="">All Groups</option>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}">{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="qs-province" class="form-label">Province</label>
+          <select id="qs-province" name="province" class="form-select" data-city-target="qsCityList">
+            <option value="">All Provinces</option>
+            {% for prov in provinces %}
+              <option value="{{ prov }}">{{ prov }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="qs-city" class="form-label">City</label>
+          <input id="qs-city" name="city" type="text" list="qsCityList" class="form-control" placeholder="e.g. Peshawar, Lahore">
+          <datalist id="qsCityList">
+            {% for c in cities %}
+              <option value="{{ c }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <label for="qs-avail" class="form-label">Availability</label>
+          <select id="qs-avail" name="availability" class="form-select">
+            <option value="available" selected>Available Only</option>
+            <option value="">Any Status</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+        </div>
+        <div class="col-lg-2 d-grid">
+          <button type="submit" class="btn btn-ll-primary btn-touch">
+            <i class="bi bi-search"></i>Search
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Database Statistics -->
+  <section class="ll-section">
+    <div class="container">
+      <div class="row g-3 g-lg-4">
+        <div class="col-6 col-lg-3">
+          <div class="ll-stat-card d-flex align-items-center gap-3">
+            <div class="ll-stat-icon ll-stat-icon-red"><i class="bi bi-people-fill"></i></div>
+            <div>
+              <div class="ll-stat-value">{{ stats.registered_donors }}</div>
+              <div class="ll-stat-label">Registered Donors</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="ll-stat-card d-flex align-items-center gap-3">
+            <div class="ll-stat-icon ll-stat-icon-green"><i class="bi bi-check-circle-fill"></i></div>
+            <div>
+              <div class="ll-stat-value">{{ stats.available_donors }}</div>
+              <div class="ll-stat-label">Available Donors</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="ll-stat-card d-flex align-items-center gap-3">
+            <div class="ll-stat-icon ll-stat-icon-blue"><i class="bi bi-heart-pulse-fill"></i></div>
+            <div>
+              <div class="ll-stat-value">{{ stats.completed_donations }}</div>
+              <div class="ll-stat-label">Confirmed Donations</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="ll-stat-card d-flex align-items-center gap-3">
+            <div class="ll-stat-icon ll-stat-icon-amber"><i class="bi bi-exclamation-circle-fill"></i></div>
+            <div>
+              <div class="ll-stat-value">{{ stats.active_requests }}</div>
+              <div class="ll-stat-label">Active Requests</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ll-disclaimer-box mt-4 d-flex gap-2 align-items-start">
+        <i class="bi bi-info-circle-fill mt-1 flex-shrink-0"></i>
+        <div><strong>Medical Notice:</strong> {{ medical_disclaimer }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="ll-section ll-section-white">
+    <div class="container">
+      <div class="text-center mx-auto mb-5" style="max-width:620px;">
+        <h2 class="fw-bold mb-2">How LifeLink Works</h2>
+        <p class="text-secondary mb-0">Simple, transparent, and privacy-respecting coordination between donors and requesters.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="ll-card p-4 h-100">
+            <div class="ll-step-num mb-3">1</div>
+            <h3 class="h5 fw-bold mb-2">Search for a Donor</h3>
+            <p class="text-secondary mb-0 small">Filter active donors by exact blood group, province, city, and self-reported availability without exposing private contact details.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ll-card p-4 h-100">
+            <div class="ll-step-num mb-3">2</div>
+            <h3 class="h5 fw-bold mb-2">Send a Blood Request</h3>
+            <p class="text-secondary mb-0 small">Submit a privacy-safe blood request with hospital name, city, urgency, and required date — either publicly or directly to a donor.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ll-card p-4 h-100">
+            <div class="ll-step-num mb-3">3</div>
+            <h3 class="h5 fw-bold mb-2">Connect &amp; Coordinate</h3>
+            <p class="text-secondary mb-0 small">When a donor accepts and authorizes contact sharing, coordinate directly with a licensed hospital or blood bank for screening and donation.</p>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <a href="{{ url_for('main.how_it_works') }}" class="btn btn-ll-soft px-4">Learn more about our process</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Emergency Blood Requests -->
+  <section class="ll-section">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <span class="ll-status-badge ll-badge-emergency mb-2"><span class="ll-dot"></span>Urgent Attention</span>
+          <h2 class="fw-bold mb-1">Active Emergency Blood Requests</h2>
+          <p class="text-secondary small mb-0">Privacy-safe active emergency listings requiring timely coordination.</p>
+        </div>
+        <a href="{{ url_for('requests.index', urgency='emergency') }}" class="btn btn-outline-primary btn-sm px-3">View All Requests</a>
+      </div>
+
+      <div class="ll-emergency-notice mb-4 d-flex gap-2 align-items-start">
+        <i class="bi bi-telephone-fill mt-1 flex-shrink-0"></i>
+        <div><strong>Emergency Advisory:</strong> {{ emergency_disclaimer }}</div>
+      </div>
+
+      {% if emergency_requests %}
+        <div class="row g-3">
+          {% for req in emergency_requests %}
+            <div class="col-md-6 col-lg-4">
+              <div class="ll-card ll-emergency-card ll-card-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  {{ blood_badge(req.blood_group, large=True) }}
+                  <div class="text-end">
+                    {{ status_badge(req.urgency_level, req.urgency_label) }}
+                    <div class="small text-muted mt-1">{{ req.reference_code }}</div>
+                  </div>
+                </div>
+                <h3 class="h6 fw-bold mb-1">{{ req.hospital_name }}</h3>
+                <p class="small text-secondary mb-2">
+                  <i class="bi bi-geo-alt me-1"></i>{{ req.city }}, {{ req.province }}
+                </p>
+                <div class="d-flex justify-content-between small text-muted mb-3">
+                  <span><i class="bi bi-calendar-event me-1"></i>Needed: {{ req.required_date|fmt_date }}</span>
+                  <span>{{ req.units_required }} unit(s)</span>
+                </div>
+                <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                  {{ status_badge(req.status, req.status_label) }}
+                  <a href="{{ url_for('requests.detail', request_id=req.id) }}" class="btn btn-ll-soft btn-sm">View Details</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="ll-empty-state">
+          <i class="bi bi-shield-check text-success"></i>
+          <h3 class="h6 fw-bold mt-2 mb-1">No Active Emergency Requests</h3>
+          <p class="text-muted small mb-3">There are currently no active, non-expired public emergency blood requests.</p>
+          <a href="{{ url_for('requests.index') }}" class="btn btn-outline-secondary btn-sm">Browse All Public Requests</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <section class="pb-5">
+    <div class="container">
+      <div class="ll-cta-band text-center">
+        <h2 class="fw-bold mb-2">Ready to Support Your Community?</h2>
+        <p class="opacity-75 mx-auto mb-4" style="max-width:560px;">
+          Create a donor profile in under two minutes, control your own availability and privacy settings, and receive alerts only when you choose to help.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{{ url_for('auth.register_donor') }}" class="btn btn-light text-danger fw-bold px-4 btn-touch">
+            <i class="bi bi-person-plus-fill"></i>Register as Donor
+          </a>
+          <a href="{{ url_for('auth.register_requester') }}" class="btn btn-outline-light fw-semibold px-4 btn-touch">
+            Create Requester Account
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

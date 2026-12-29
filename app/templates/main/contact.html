@@ -1,0 +1,47 @@
+{% extends "layouts/base.html" %}
+{% block title %}Contact &amp; Support — {{ app_name }}{% endblock %}
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Contact &amp; Support</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="ll-card p-4 h-100">
+        <h1 class="h3 fw-bold mb-2">Contact &amp; Support</h1>
+        <p class="text-secondary">Need help with your account, privacy settings, or suspicious platform activity?</p>
+        {% if support_email or support_phone %}
+          <ul class="list-unstyled d-grid gap-2 mt-4">
+            {% if support_email %}
+              <li><i class="bi bi-envelope text-danger me-2"></i><strong>Email:</strong> {{ support_email }}</li>
+            {% endif %}
+            {% if support_phone %}
+              <li><i class="bi bi-telephone text-danger me-2"></i><strong>Phone:</strong> {{ support_phone }}</li>
+            {% endif %}
+            {% if support_hours %}
+              <li><i class="bi bi-clock text-danger me-2"></i><strong>Hours:</strong> {{ support_hours }}</li>
+            {% endif %}
+          </ul>
+        {% else %}
+          <div class="alert alert-info border-0 rounded-3 mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            Public email and phone support channels have not been configured in this environment. For account recovery, please use the <a href="{{ url_for('auth.account_recovery') }}" class="alert-link">Account Recovery Request</a> page so an administrator can review your request.
+          </div>
+        {% endif %}
+        <hr class="my-4">
+        <h2 class="h6 fw-bold">Reporting Suspicious Activity</h2>
+        <p class="small text-secondary mb-0">Signed-in users can report suspicious accounts or misleading blood requests directly from any donor profile or request detail page using the <strong>Report</strong> link.</p>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="ll-emergency-notice h-100">
+        <h2 class="h5 fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Medical Emergencies</h2>
+        <p class="small mb-2">{{ emergency_disclaimer }}</p>
+        <p class="small mb-0">{{ medical_disclaimer }}</p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

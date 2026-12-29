@@ -1,0 +1,90 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}My Profile — {{ app_name }}{% endblock %}
+{% block page_title %}My Donor Profile{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="ll-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+          <div class="d-flex align-items-center gap-3">
+            <span class="ll-avatar ll-avatar-lg">{{ current_user.initials }}</span>
+            <div>
+              <h2 class="h4 fw-bold mb-1">{{ current_user.full_name }}</h2>
+              <div class="text-secondary small">{{ current_user.email }} • {{ current_user.phone }} <span class="badge bg-light text-dark border ms-1">Private</span></div>
+              <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                {{ blood_badge(profile.blood_group) }}
+                {{ status_badge(profile.availability_status) }}
+              </div>
+            </div>
+          </div>
+          <a href="{{ url_for('donor.edit_profile') }}" class="btn btn-ll-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit Profile
+          </a>
+        </div>
+
+        <div class="row g-3 small">
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="text-muted">Province / Territory</div>
+              <div class="fw-semibold">{{ profile.province }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="text-muted">City &amp; Area</div>
+              <div class="fw-semibold">{{ profile.city }}{% if profile.general_area %} ({{ profile.general_area }}){% endif %}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="text-muted">Confirmed Completed Donations</div>
+              <div class="fw-semibold">{{ profile.total_confirmed_donations }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="text-muted">Last Confirmed Donation Date</div>
+              <div class="fw-semibold">{{ profile.last_donation_date|fmt_date if profile.last_donation_date else 'None recorded' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h3 class="h6 fw-bold mb-1">Biography</h3>
+          <p class="small text-secondary mb-0">{{ profile.bio or 'No biography added yet.' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="ll-card p-4 mb-3">
+        <h3 class="h6 fw-bold mb-3">Quick Availability Update</h3>
+        <form method="post" action="{{ url_for('donor.toggle_availability') }}" class="d-grid gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="status" value="{{ 'unavailable' if profile.is_available else 'available' }}">
+          <button type="submit" class="btn {% if profile.is_available %}btn-outline-secondary{% else %}btn-success{% endif %} btn-touch">
+            Mark as {{ 'Unavailable' if profile.is_available else 'Available' }}
+          </button>
+        </form>
+        <div class="text-muted mt-2" style="font-size:0.78rem;">Last updated: {{ profile.availability_updated_at|fmt_datetime }}</div>
+        {% if is_stale and profile.is_available %}
+          <div class="small text-warning mt-2">Older than {{ stale_days }} days — consider refreshing.</div>
+        {% endif %}
+      </div>
+
+      <div class="ll-card p-4">
+        <h3 class="h6 fw-bold mb-2">Privacy Summary</h3>
+        <ul class="small text-secondary ps-3 mb-3 d-grid gap-1">
+          <li>Visibility: <strong>{{ profile.profile_visibility|replace('_', ' ')|title }}</strong></li>
+          <li>Contact-sharing opt-in: <strong>{{ 'Enabled' if profile.contact_sharing_consent else 'Disabled' }}</strong></li>
+          <li>Public donation count: <strong>{{ 'Shown' if profile.show_donation_count else 'Hidden' }}</strong></li>
+        </ul>
+        <a href="{{ url_for('search.donor_profile', donor_id=profile.id) }}" class="btn btn-outline-secondary btn-sm w-100 mb-2">Preview Public Profile</a>
+        <a href="{{ url_for('donor.settings') }}" class="btn btn-ll-soft btn-sm w-100">Manage Privacy Settings</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

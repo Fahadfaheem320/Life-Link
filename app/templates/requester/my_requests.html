@@ -1,0 +1,45 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, blood_badge, status_badge %}
+
+{% block title %}My Blood Requests — {{ app_name }}{% endblock %}
+{% block page_title %}My Blood Requests{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-1">
+      <a href="{{ url_for('requester.my_requests') }}" class="btn btn-sm {% if not status_filter %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      {% for key, label in status_labels.items() %}
+        <a href="{{ url_for('requester.my_requests', status=key) }}" class="btn btn-sm {% if status_filter == key %}btn-ll-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('requester.new_request') }}" class="btn btn-ll-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>New Request</a>
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    {% if requests_list %}
+      <div class="table-responsive">
+        <table class="table ll-table">
+          <thead>
+            <tr><th>Reference</th><th>Group</th><th>Hospital &amp; City</th><th>Urgency</th><th>Required Date</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for req in requests_list %}
+              <tr>
+                <td class="fw-semibold">{{ req.reference_code }}</td>
+                <td>{{ blood_badge(req.blood_group) }}</td>
+                <td>{{ req.hospital_name }}<div class="text-muted small">{{ req.city }}</div></td>
+                <td>{{ status_badge(req.urgency_level, req.urgency_label) }}</td>
+                <td class="small">{{ req.required_date|fmt_date }}</td>
+                <td>{{ status_badge(req.status, req.status_label) }}</td>
+                <td><a href="{{ url_for('requester.request_detail', request_id=req.id) }}" class="btn btn-ll-soft btn-sm">Details</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted small">No blood requests found for this status.</div>
+    {% endif %}
+  </div>
+  {{ render_pagination(pagination, 'requester.my_requests', {'status': status_filter} if status_filter else {}) }}
+{% endblock %}

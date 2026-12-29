@@ -1,0 +1,44 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, status_badge %}
+
+{% block title %}User Management — {{ app_name }}{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+  <div class="ll-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5"><label class="form-label small">Search</label><input type="search" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name or email"></div>
+      <div class="col-sm-4 col-md-3"><label class="form-label small">Role</label>
+        <select name="role" class="form-select form-select-sm"><option value="">All Roles</option>{% for r in roles %}<option value="{{ r }}" {% if filters.role == r %}selected{% endif %}>{{ role_labels[r] }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-sm-4 col-md-3"><label class="form-label small">Status</label>
+        <select name="status" class="form-select form-select-sm"><option value="">All Statuses</option>{% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ status_labels[s] }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-sm-4 col-md-1 d-grid"><button type="submit" class="btn btn-ll-primary btn-sm">Filter</button></div>
+    </form>
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table ll-table">
+        <thead><tr><th>ID</th><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th>Last Login</th><th></th></tr></thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td class="text-muted small">#{{ u.id }}</td>
+              <td><div class="fw-semibold small">{{ u.full_name }}</div><div class="text-muted" style="font-size:0.78rem;">{{ u.email }}</div></td>
+              <td class="small">{{ u.role_label }}</td>
+              <td>{{ status_badge(u.account_status, u.status_label) }}{% if u.recovery_requested_at %} <span class="badge bg-info text-dark">Recovery Req.</span>{% endif %}</td>
+              <td class="small">{{ u.created_at|fmt_date }}</td>
+              <td class="small">{{ u.last_login_at|timeago if u.last_login_at else 'Never' }}</td>
+              <td><a href="{{ url_for('admin.user_detail', user_id=u.id) }}" class="btn btn-ll-soft btn-sm">Manage</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No users match your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {{ render_pagination(pagination, 'admin.users_list', filters) }}
+{% endblock %}

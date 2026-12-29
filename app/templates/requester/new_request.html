@@ -1,0 +1,97 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import field_errors, blood_badge %}
+
+{% block title %}Create Blood Request — {{ app_name }}{% endblock %}
+{% block page_title %}Create Blood Request{% endblock %}
+
+{% block content %}
+  <div class="ll-emergency-notice small mb-4">
+    <i class="bi bi-telephone-fill me-1"></i>{{ emergency_disclaimer }}
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="ll-card p-4">
+        {% if target_donor %}
+          <div class="alert alert-light border d-flex align-items-center gap-3 mb-4">
+            {{ blood_badge(target_donor.blood_group) }}
+            <div class="small">
+              <strong>Direct Request to {{ target_donor.user.full_name }}</strong>
+              <div class="text-muted">{{ target_donor.city }}, {{ target_donor.province }} — will receive a direct in-app invitation.</div>
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {% if target_donor %}
+            <input type="hidden" name="target_donor_id" value="{{ target_donor.id }}">
+          {% endif %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.patient_reference.label(class="form-label") }}
+              {{ form.patient_reference(class="form-control", placeholder="e.g. Patient A.K. or Ward 4-B") }}
+              <div class="form-text small">Use initials or a non-identifying code only (no CNIC/phone).</div>
+              {{ field_errors(form.patient_reference) }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+              {{ form.blood_group.label(class="form-label") }}
+              {{ form.blood_group(class="form-select") }}
+              {{ field_errors(form.blood_group) }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+              {{ form.units_required.label(class="form-label") }}
+              {{ form.units_required(class="form-control", min=1, max=20) }}
+              {{ field_errors(form.units_required) }}
+            </div>
+            <div class="col-md-6">
+              {{ form.hospital_name.label(class="form-label") }}
+              {{ form.hospital_name(class="form-control", placeholder="e.g. Lady Reading Hospital") }}
+              {{ field_errors(form.hospital_name) }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+              {{ form.province.label(class="form-label") }}
+              {{ form.province(class="form-select", **{"data-city-target": "newReqCityList"}) }}
+              {{ field_errors(form.province) }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+              {{ form.city.label(class="form-label") }}
+              {{ form.city(class="form-control", list="newReqCityList", placeholder="e.g. Peshawar") }}
+              <datalist id="newReqCityList">
+                {% for cities in province_cities.values() %}
+                  {% for c in cities %}<option value="{{ c }}"></option>{% endfor %}
+                {% endfor %}
+              </datalist>
+              {{ field_errors(form.city) }}
+            </div>
+            <div class="col-sm-6 col-md-4">
+              {{ form.urgency_level.label(class="form-label") }}
+              {{ form.urgency_level(class="form-select") }}
+              {{ field_errors(form.urgency_level) }}
+            </div>
+            <div class="col-sm-6 col-md-4">
+              {{ form.required_date.label(class="form-label") }}
+              {{ form.required_date(class="form-control") }}
+              {{ field_errors(form.required_date) }}
+            </div>
+            <div class="col-12">
+              {{ form.additional_info.label(class="form-label") }}
+              {{ form.additional_info(class="form-control", rows="3", placeholder="Blood bank counter hours or ward guidance (no private phone numbers, emails, or CNICs).") }}
+              {{ field_errors(form.additional_info) }}
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                {{ form.is_public(class="form-check-input") }}
+                {{ form.is_public.label(class="form-check-label small") }}
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            {{ form.submit(class="btn btn-ll-primary btn-touch") }}
+            <a href="{{ url_for('requester.dashboard') }}" class="btn btn-outline-secondary btn-touch">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

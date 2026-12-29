@@ -1,0 +1,58 @@
+<nav class="navbar navbar-expand-lg ll-navbar sticky-top" aria-label="Primary navigation">
+  <div class="container">
+    <a class="navbar-brand ll-brand" href="{{ url_for('main.index') }}">
+      <img src="{{ url_for('static', filename='icons/lifelink-logo.svg') }}" alt="" width="34" height="34">
+      <div>Life<span>Link</span></div>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint in ['search.donors', 'search.donor_profile'] %}active{% endif %}" href="{{ url_for('search.donors') }}">Find Donors</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.blueprint == 'requests' and request.endpoint == 'requests.index' %}active{% endif %}" href="{{ url_for('requests.index') }}">Blood Requests</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'main.how_it_works' %}active{% endif %}" href="{{ url_for('main.how_it_works') }}">How It Works</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">About Us</a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-light position-relative rounded-circle p-2" href="{{ url_for('notifications.index') }}" aria-label="Notifications">
+            <i class="bi bi-bell fs-5"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="badge bg-danger ll-notif-badge">{{ unread_notifications_count if unread_notifications_count < 10 else '9+' }}</span>
+            {% endif %}
+          </a>
+          <a class="btn btn-ll-primary btn-sm px-3" href="{{ url_for(current_user.get_dashboard_endpoint()) }}">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3">Logout</button>
+          </form>
+        {% else %}
+          <a class="btn btn-outline-secondary btn-sm px-3 rounded-3" href="{{ url_for('auth.login') }}">Login</a>
+          <div class="dropdown">
+            <button class="btn btn-ll-primary btn-sm px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Register
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3">
+              <li><a class="dropdown-item py-2" href="{{ url_for('auth.register_donor') }}"><i class="bi bi-droplet-fill text-danger me-2"></i>Register as Donor</a></li>
+              <li><a class="dropdown-item py-2" href="{{ url_for('auth.register_requester') }}"><i class="bi bi-hospital text-primary me-2"></i>Register as Requester</a></li>
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

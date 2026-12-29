@@ -1,0 +1,119 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}{{ blood_request.reference_code }} — {{ app_name }}{% endblock %}
+{% block page_title %}Request {{ blood_request.reference_code }}{% endblock %}
+
+{% block content %}
+  <div class="ll-card p-4 mb-4 {% if blood_request.urgency_level == 'emergency' %}ll-emergency-card{% endif %}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+      <div class="d-flex align-items-center gap-3">
+        {{ blood_badge(blood_request.blood_group, large=True) }}
+        <div>
+          <h2 class="h5 fw-bold mb-1">{{ blood_request.hospital_name }}</h2>
+          <div class="small text-secondary">{{ blood_request.city }}, {{ blood_request.province }} • Patient Ref: {{ blood_request.patient_reference }}</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        {{ status_badge(blood_request.urgency_level, blood_request.urgency_label) }}
+        {{ status_badge(blood_request.status, blood_request.status_label) }}
+      </div>
+    </div>
+
+    <div class="small text-muted mb-3">
+      {{ blood_request.units_required }} unit(s) • Required by {{ blood_request.required_date|fmt_date }} • Expires {{ blood_request.expires_at|fmt_datetime }} • {{ 'Public Listing' if blood_request.is_public else 'Direct / Private' }}
+    </div>
+    {% if blood_request.additional_info %}
+      <p class="small text-secondary mb-3">{{ blood_request.additional_info }}</p>
+    {% endif %}
+    {% if blood_request.cancellation_reason %}
+      <div class="alert alert-light border small mb-3"><strong>Cancellation reason:</strong> {{ blood_request.cancellation_reason }}</div>
+    {% endif %}
+
+    {% if blood_request.status in ['pending', 'in_progress'] %}
+      <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+        <a href="{{ url_for('requester.edit_request', request_id=blood_request.id) }}" class="btn btn-outline-secondary btn-sm">Edit Request</a>
+        <form method="post" action="{{ url_for('requester.fulfill_request', request_id=blood_request.id) }}" data-confirm="Mark this blood request as fulfilled?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-success btn-sm">Mark Fulfilled</button>
+        </form>
+        <form method="post" action="{{ url_for('requester.cancel_request', request_id=blood_request.id) }}" class="d-flex gap-2" data-confirm="Cancel this blood request?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="reason" class="form-control form-control-sm" placeholder="Optional reason" style="width:200px;">
+          <button type="submit" class="btn btn-outline-danger btn-sm">Cancel Request</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Donor Responses -->
+  <div class="ll-card p-4">
+    <h2 class="h6 fw-bold mb-3">Donor Responses ({{ responses|length }})</h2>
+    {% if responses %}
+      <div class="d-grid gap-3">
+        {% for resp in responses %}
+          {% set don = donations_map.get(resp.donor_id) %}
+          <div class="border rounded-3 p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div class="d-flex align-items-center gap-3">
+                <span class="ll-avatar ll-avatar-sm">{{ resp.donor.user.initials }}</span>
+                <div>
+                  <div class="fw-bold small">{{ resp.donor.user.full_name }} {{ blood_badge(resp.donor.blood_group) }}</div>
+                  <div class="text-muted" style="font-size:0.78rem;">{{ resp.donor.city }} • {% if resp.is_direct_request %}Direct Invitation • {% endif %}Updated {{ resp.updated_at|timeago }}</div>
+                </div>
+              </div>
+              {{ status_badge(resp.status, resp.status_label) }}
+            </div>
+
+            {% if resp.response_message %}
+              <p class="small text-secondary mb-2">“{{ resp.response_message }}”</p>
+            {% endif %}
+
+            {% if resp.status == 'accepted' and resp.contact_sharing_authorized %}
+              <div class="alert alert-success py-2 px-3 small mb-2">
+                <i class="bi bi-unlock-fill me-1"></i>
+                <strong>Authorized contact:</strong> {{ resp.donor.user.phone }} • {{ resp.donor.user.email }}
+              </div>
+            {% elif resp.status == 'accepted' %}
+              <div class="small text-muted mb-2"><i class="bi bi-lock me-1"></i>Donor accepted without authorizing contact sharing yet.</div>
+            {% endif %}
+
+            {% if don %}
+              <div class="bg-light rounded-3 p-3 mt-2 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <div>
+                  <strong>Donation Record:</strong> {{ don.donation_date|fmt_date }} at {{ don.hospital_name }} — {{ status_badge(don.status, don.status_label) }}
+                  <div class="text-muted mt-1">Donor confirmed: {{ '✓' if don.donor_confirmed_at else 'Pending' }} • Requester confirmed: {{ '✓' if don.requester_confirmed_at else 'Pending' }}</div>
+                </div>
+                {% if don.status == 'scheduled' %}
+                  <div class="d-flex gap-2">
+                    {% if not don.requester_confirmed_at %}
+                      <form method="post" action="{{ url_for('requester.confirm_requester_donation', donation_id=don.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-success btn-sm">Confirm Completed</button>
+                      </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('requester.cancel_requester_donation', donation_id=don.id) }}" data-confirm="Cancel this scheduled donation?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </div>
+            {% elif resp.status == 'accepted' and blood_request.status in ['pending', 'in_progress'] %}
+              <form method="post" action="{{ url_for('requester.schedule_donor_donation', request_id=blood_request.id) }}" class="row g-2 align-items-end mt-2 pt-2 border-top">
+                {{ schedule_form.hidden_tag() }}
+                <input type="hidden" name="donor_id" value="{{ resp.donor_id }}">
+                <div class="col-sm-3"><label class="form-label small mb-1">Donation Date</label>{{ schedule_form.donation_date(class="form-control form-control-sm") }}</div>
+                <div class="col-sm-4"><label class="form-label small mb-1">Hospital / Blood Bank</label>{{ schedule_form.hospital_name(class="form-control form-control-sm") }}</div>
+                <div class="col-sm-3"><label class="form-label small mb-1">City</label>{{ schedule_form.city(class="form-control form-control-sm") }}</div>
+                <div class="col-sm-2 d-grid"><button type="submit" class="btn btn-ll-primary btn-sm">Schedule</button></div>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small text-muted text-center py-4 mb-0">No donor responses yet. Active matching donors have been notified in-app.</p>
+    {% endif %}
+  </div>
+{% endblock %}

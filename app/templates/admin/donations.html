@@ -1,0 +1,51 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import render_pagination, status_badge %}
+
+{% block title %}Donation Records — {{ app_name }}{% endblock %}
+{% block page_title %}Donation Record Management{% endblock %}
+
+{% block content %}
+  <div class="ll-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4"><label class="form-label small">Donor / Hospital</label><input type="search" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Search..."></div>
+      <div class="col-sm-4 col-md-2"><label class="form-label small">Status</label><select name="status" class="form-select form-select-sm"><option value="">All</option>{% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}</select></div>
+      <div class="col-sm-4 col-md-2"><label class="form-label small">From</label><input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control form-control-sm"></div>
+      <div class="col-sm-4 col-md-2"><label class="form-label small">To</label><input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control form-control-sm"></div>
+      <div class="col-md-2 d-grid"><button type="submit" class="btn btn-ll-primary btn-sm">Filter</button></div>
+    </form>
+  </div>
+
+  <div class="ll-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table ll-table">
+        <thead><tr><th>ID</th><th>Donor</th><th>Hospital</th><th>Date</th><th>Status</th><th>Audited Correction</th></tr></thead>
+        <tbody>
+          {% for d in donations %}
+            <tr>
+              <td class="small text-muted">#{{ d.id }}</td>
+              <td class="small fw-semibold">{{ d.donor.user.full_name }} ({{ d.donor.blood_group }})</td>
+              <td class="small">{{ d.hospital_name }}</td>
+              <td class="small">{{ d.donation_date|fmt_date }}</td>
+              <td>{{ status_badge(d.status, d.status_label) }}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin.correct_donation', donation_id=d.id) }}" class="d-flex flex-wrap gap-1 align-items-center" data-confirm="Apply audited correction to donation #{{ d.id }}?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="donation_date" value="{{ d.donation_date.isoformat() }}">
+                  <input type="hidden" name="hospital_name" value="{{ d.hospital_name }}">
+                  <select name="status" class="form-select form-select-sm" style="width:auto;">
+                    {% for s in statuses %}<option value="{{ s }}" {% if d.status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}
+                  </select>
+                  <input type="text" name="notes" class="form-control form-control-sm" placeholder="Audit note" style="width:130px;">
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No donation records match your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {{ render_pagination(pagination, 'admin.donations_list', filters) }}
+{% endblock %}

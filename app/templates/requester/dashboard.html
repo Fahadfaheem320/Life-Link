@@ -1,0 +1,102 @@
+{% extends "layouts/dashboard.html" %}
+{% from "components/_macros.html" import blood_badge, status_badge %}
+
+{% block title %}Requester Dashboard — {{ app_name }}{% endblock %}
+{% block page_title %}Requester Overview{% endblock %}
+
+{% block content %}
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-blue"><i class="bi bi-file-earmark-medical-fill"></i></div>
+        <div><div class="ll-stat-value">{{ stats.total_requests }}</div><div class="ll-stat-label">Total Requests</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="ll-stat-value">{{ stats.active_requests }}</div><div class="ll-stat-label">Active Requests</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-red"><i class="bi bi-people-fill"></i></div>
+        <div><div class="ll-stat-value">{{ stats.accepted_responses }}</div><div class="ll-stat-label">Accepted Responses</div></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ll-stat-card d-flex align-items-center gap-3">
+        <div class="ll-stat-icon ll-stat-icon-green"><i class="bi bi-check-circle-fill"></i></div>
+        <div><div class="ll-stat-value">{{ stats.fulfilled_requests }}</div><div class="ll-stat-label">Fulfilled Requests</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('requester.new_request') }}" class="btn btn-ll-primary btn-touch"><i class="bi bi-plus-circle"></i>Create Blood Request</a>
+    <a href="{{ url_for('search.donors') }}" class="btn btn-ll-outline btn-touch"><i class="bi bi-search"></i>Find Donors</a>
+  </div>
+
+  <div class="ll-emergency-notice small mb-4">
+    <i class="bi bi-telephone-fill me-1"></i>{{ emergency_disclaimer }}
+  </div>
+
+  <div class="row g-3">
+    <div class="col-xl-7">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Blood Requests</h2>
+          <a href="{{ url_for('requester.my_requests') }}" class="small fw-semibold">View all</a>
+        </div>
+        {% if recent_requests %}
+          <div class="table-responsive">
+            <table class="table ll-table">
+              <thead><tr><th>Ref</th><th>Group</th><th>Hospital</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                {% for req in recent_requests %}
+                  <tr>
+                    <td class="fw-semibold small">{{ req.reference_code }}</td>
+                    <td>{{ blood_badge(req.blood_group) }}</td>
+                    <td class="small">{{ req.hospital_name }}<div class="text-muted">{{ req.city }}</div></td>
+                    <td>{{ status_badge(req.status, req.status_label) }}</td>
+                    <td><a href="{{ url_for('requester.request_detail', request_id=req.id) }}" class="btn btn-ll-soft btn-sm">Track</a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted small">
+            <i class="bi bi-plus-square fs-2 d-block mb-2"></i>No blood requests submitted yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-xl-5">
+      <div class="ll-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent Donor Responses</h2>
+          <a href="{{ url_for('requester.responses') }}" class="small fw-semibold">View all</a>
+        </div>
+        {% if recent_responses %}
+          <div class="list-group list-group-flush">
+            {% for resp in recent_responses %}
+              <a href="{{ url_for('requester.request_detail', request_id=resp.blood_request_id) }}" class="list-group-item list-group-item-action px-0 py-2">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <div>
+                    <div class="fw-semibold small">{{ resp.donor.user.full_name }} ({{ resp.donor.blood_group }})</div>
+                    <div class="text-muted" style="font-size:0.76rem;">{{ resp.blood_request.reference_code }} • {{ resp.updated_at|timeago }}</div>
+                  </div>
+                  {{ status_badge(resp.status, resp.status_label) }}
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted text-center py-4 mb-0">No donor responses yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

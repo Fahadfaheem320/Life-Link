@@ -1,0 +1,68 @@
+{% extends "layouts/base.html" %}
+{% from "components/_macros.html" import render_flashes, field_errors %}
+
+{% block title %}Sign In — {{ app_name }}{% endblock %}
+
+{% block full_bleed_content %}
+  <div class="ll-auth-wrapper">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+          {{ render_flashes() }}
+          <div class="ll-auth-card">
+            <div class="text-center mb-4">
+              <img src="{{ url_for('static', filename='icons/lifelink-logo.svg') }}" alt="LifeLink" width="46" height="46" class="mb-2">
+              <h1 class="h4 fw-bold mb-1">Sign in to LifeLink</h1>
+              <p class="text-secondary small mb-0">Access your donor, requester, or administrator portal.</p>
+            </div>
+
+            <form method="post" novalidate>
+              {{ form.hidden_tag() }}
+              <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+                  {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+                </div>
+                {{ field_errors(form.email) }}
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  {{ form.password.label(class="form-label mb-0") }}
+                  <a href="{{ url_for('auth.account_recovery') }}" class="small">Forgot password?</a>
+                </div>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+                  {{ form.password(class="form-control", id="loginPassword", placeholder="Enter your password", autocomplete="current-password") }}
+                  <button class="btn btn-outline-secondary" type="button" data-toggle-password="loginPassword" aria-label="Show password">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                {{ field_errors(form.password) }}
+              </div>
+
+              <div class="form-check mb-4">
+                {{ form.remember_me(class="form-check-input") }}
+                {{ form.remember_me.label(class="form-check-label small") }}
+              </div>
+
+              <div class="d-grid">
+                {{ form.submit(class="btn btn-ll-primary btn-touch") }}
+              </div>
+            </form>
+
+            <hr class="my-4">
+            <div class="text-center small text-secondary">
+              <div class="mb-2">Don't have an account yet?</div>
+              <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a href="{{ url_for('auth.register_donor') }}" class="btn btn-ll-soft btn-sm">Become a Donor</a>
+                <a href="{{ url_for('auth.register_requester') }}" class="btn btn-outline-secondary btn-sm">Register as Requester</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
